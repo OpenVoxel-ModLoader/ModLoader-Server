@@ -1,15 +1,21 @@
 # OpenVoxel ModLoader - server configuration
 server:
-  # Dedicated server JAR (download it from open-voxel.net). Relative to this folder, or absolute.
-  # Leave empty to use OPENVOXEL_SERVER_JAR / server/openvoxel-server.jar / ../../../ServerTest/*.jar
-  jar: ''
+  # Game jar the server runs from: openvoxel-0.0.8-Debug.jar (the launcher keeps it in Game/versions/0.0.8-Debug/).
+  # Relative to this folder, or absolute. Empty = OPENVOXEL_GAME_JAR, server/openvoxel.jar or ../../../Game/versions/0.0.8-Debug/.
+  # Players need the same game build (0.0.8-Debug) to join.
+  game-jar: ''
   port: 25565
+  # World folder. A singleplayer save (Game/saves/<world>) can be copied here; its seed is kept.
+  world: world
+  # Seed for a NEW world (number or random). An existing world keeps the seed in world/world.properties.
   seed: 123456789
   # Local testing avoids launcher session-token validation.
   online-mode: false
   auth-server: https://open-voxel.net
   # auto-from-client means the --server-id argument is omitted intentionally.
   server-id: auto-from-client
+  # Autosave period in minutes (0 = only when the server stops).
+  save-interval-minutes: 5
 
 gameplay:
   # Shown in the tab list and messages ({server}).
@@ -21,20 +27,24 @@ gameplay:
   welcome-message: '&7Welcome, &e{player}&7! Type &a/help&7.'
   # Game mode for new players with the ModLoader client: survival or creative. Change it per player with /gamemode (ops).
   default-gamemode: survival
-  # 0 = unlimited. Operators can always join.
+  # 0 = unlimited. Operators can always join. Without the ModLoader agent (agent/) the game itself stops at 20.
   max-players: 20
   # Only players added with /whitelist add can join (operators always can).
   whitelist: false
   whitelist-message: 'You are not whitelisted on this server.'
+  # Register the ModLoader items (tools, swords, armor, food, materials) as native items: every client gets them
+  # (with textures) and /give, /items list them.
+  modloader-items: true
 
 jvm:
-  java: java
+  # auto = the game's own Java 11 (../../../Game/runtime/jre-11) when present, else java from PATH. Or a path.
+  java: auto
   min-memory: 1G
   max-memory: 4G
   use-g1gc: true
 
 runtime:
-  # Copy every JAR from mods/ into plugins/ before starting (the core ModLoader jar too).
+  # Copy every plugin JAR (with plugin.yml) from mods/ into plugins/ before starting.
   auto-deploy-mods: true
   write-latest-log: true
   crash-reports: true

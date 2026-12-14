@@ -15,14 +15,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Fetch server JAR
+      - name: Fetch game JAR (compile-only, never redistributed)
         run: |
           mkdir -p server
-          curl -sSL -o server/openvoxel-server.jar https://open-voxel.net/jars/openvoxel-server-0.0.8-SNAPSHOT.jar
+          curl -sSL -o server/openvoxel.jar http://open-voxel.net/jars/openvoxel-0.0.8-Debug.jar
       - name: Build
-        run: ./gradlew --no-daemon jar
+        run: ./gradlew --no-daemon jar javadocJar
         env:
-          OPENVOXEL_SERVER_JAR: server/openvoxel-server.jar
+          OPENVOXEL_GAME_JAR: server/openvoxel.jar
       - name: Bundle (zip with start scripts)
         run: sudo apt-get install -y zip >/dev/null && ./package.sh
       - uses: actions/upload-artifact@v4

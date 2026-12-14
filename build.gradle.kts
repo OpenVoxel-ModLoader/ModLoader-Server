@@ -3,19 +3,24 @@ plugins {
 }
 
 group = "com.happyuky7.openvoxelmoding"
-val loaderVersion = "1.1.0-pre3"
-val gameVersion = "0.0.8"
+val loaderVersion = "1.2.0-pre1"
+val gameVersion = "0.0.8-Debug"
 version = loaderVersion
 
-// Compile-only dependency on the dedicated server JAR (OPENVOXEL_SERVER_JAR or a known location).
-val serverJar: File = (System.getenv("OPENVOXEL_SERVER_JAR")?.let { file(it) }
-    ?: listOf("server/openvoxel-server.jar", "../../../ServerTest/openvoxel-server-0.0.8-SNAPSHOT.jar", "../ServerTest/openvoxel-server-0.0.8-SNAPSHOT.jar")
+// Compile-only dependency on the game jar (the dedicated server runs from it): OPENVOXEL_GAME_JAR or a known location.
+// OPENVOXEL_SERVER_JAR is still accepted as an alias.
+val gameJar: File = (listOfNotNull(System.getenv("OPENVOXEL_GAME_JAR"), System.getenv("OPENVOXEL_SERVER_JAR")).map { file(it) }.firstOrNull { it.exists() }
+    ?: listOf("server/openvoxel.jar", "server/openvoxel-$gameVersion.jar", "../../../Game/versions/$gameVersion/openvoxel-$gameVersion.jar")
         .map { projectDir.resolve(it) }.firstOrNull { it.exists() })
-    ?: error("Server JAR not found. Set OPENVOXEL_SERVER_JAR=<path to openvoxel-server-0.0.8-SNAPSHOT.jar> or copy it to server/openvoxel-server.jar")
+    ?: error("Game JAR not found. Set OPENVOXEL_GAME_JAR=<path to openvoxel-$gameVersion.jar> or copy it to server/openvoxel.jar")
 
 repositories { mavenCentral() }
 
-dependencies { compileOnly(files(serverJar)) }
+dependencies { compileOnly(files(gameJar)) }
+
+java {
+    withJavadocJar()
+}
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
@@ -26,6 +31,26 @@ tasks.jar {
     archiveFileName.set("ModLoader-v$loaderVersion-vgame-$gameVersion-server.jar")
     destinationDirectory.set(projectDir.resolve("dist"))
     manifest {
-        attributes("Implementation-Title" to "OpenVoxel ModLoader (server)", "Implementation-Version" to loaderVersion, "Game-Version" to gameVersion)
+        attributes(
+            "Main-Class" to "com.happyuky7.openvoxelmoding.server.boot.ServerBoot",
+            "Implementation-Title" to "OpenVoxel ModLoader (server)",
+            "Implementation-Version" to loaderVersion,
+            "Game-Version" to gameVersion,
+        )
     }
+}
+
+tasks.javadoc {
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        charSet = "UTF-8"
+        windowTitle = "OpenVoxel ModLoader server API $loaderVersion"
+        docTitle = "OpenVoxel ModLoader server API $loaderVersion"
+        addStringOption("Xdoclint:none", "-quiet")
+    }
+}
+
+tasks.named<Jar>("javadocJar") {
+    archiveFileName.set("ModLoader-v$loaderVersion-vgame-$gameVersion-server-javadoc.jar")
+    destinationDirectory.set(projectDir.resolve("dist"))
 }

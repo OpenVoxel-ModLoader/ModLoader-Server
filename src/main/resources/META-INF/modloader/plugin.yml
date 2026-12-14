@@ -1,0 +1,8 @@
+# Descriptor of the ModLoader core plugin. Not at the jar root on purpose: the core jar runs from the
+# server classpath and the dedicated server boot writes this file into plugins/ModLoader-core.jar.
+name: ModLoader
+main: com.happyuky7.openvoxelmoding.server.core.ModLoaderServer
+version: ${version}
+api-version: '1.0'
+author: OpenVoxel-ModLoader
+description: OpenVoxel ModLoader server core - console, permissions, ops, game modes, items, tab list, warps, plugin helper API
