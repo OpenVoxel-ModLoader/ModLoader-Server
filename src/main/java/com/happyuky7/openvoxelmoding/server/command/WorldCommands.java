@@ -1,9 +1,10 @@
 package com.happyuky7.openvoxelmoding.server.command;
 
+import com.happyuky7.openvoxelmoding.server.api.Completions;
+import com.happyuky7.openvoxelmoding.server.api.ModLoader;
 import com.happyuky7.openvoxelmoding.server.core.ServerContext;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
 import com.happyuky7.openvoxelmoding.server.world.Warps;
-import net.openvoxel.server.plugin.CommandManager;
 import net.openvoxel.server.plugin.Location;
 import net.openvoxel.server.plugin.Player;
 
@@ -18,24 +19,30 @@ public final class WorldCommands {
 
     public WorldCommands(ServerContext ctx) { this.ctx = ctx; }
 
-    public void register(CommandManager c) {
-        c.register("spawn", "teleport to the world spawn", (p, a) -> {
+    public void register() {
+        ModLoader.command(ctx.plugin, "spawn").description("teleport to the world spawn").playerOnly().executor((p, a) -> {
             Location l = ctx.warps.spawn();
-            if (l != null && !Permissions.isConsole(p)) { p.setLocation(l); p.sendMessage("&aTeleported to spawn."); }
-        }, ctx.plugin);
-        c.register("setspawn", "set the world spawn here", (p, a) -> {
-            if (Permissions.isConsole(p)) return;
+            if (l == null) { p.sendMessage("&cNo spawn set (/setspawn)."); return; }
+            p.setLocation(l);
+            p.sendMessage("&aTeleported to spawn.");
+        }).register();
+        ModLoader.command(ctx.plugin, "setspawn").description("set the world spawn here").playerOnly().executor((p, a) -> {
             ctx.warps.setSpawn(p.getLocation());
             p.sendMessage("&aWorld spawn set.");
-        }, ctx.plugin);
-        c.register("warp", "<name> - teleport to a warp", this::warp, ctx.plugin);
-        c.register("setwarp", "<name> - create a warp here", this::setwarp, ctx.plugin);
-        c.register("delwarp", "<name> - delete a warp", (p, a) -> {
-            if (a.length == 0) { p.sendMessage("&cUsage: /delwarp <name>"); return; }
-            p.sendMessage(ctx.warps.delete(a[0]) ? "&aWarp deleted." : "&cNo such warp.");
-        }, ctx.plugin);
-        c.register("warps", "list warps", (p, a) -> p.sendMessage("&eWarps: &f" + String.join(", ", ctx.warps.names())), ctx.plugin);
-        c.register("whitelist", "<add|remove|list> [player]", this::whitelist, ctx.plugin);
+        }).register();
+        ModLoader.command(ctx.plugin, "warp").usage("<name>").description("teleport to a warp")
+                .arg(0, Completions.of(ctx.warps::names)).executor(this::warp).register();
+        ModLoader.command(ctx.plugin, "setwarp").usage("<name>").description("create a warp here").playerOnly().minArgs(1)
+                .executor(this::setwarp).register();
+        ModLoader.command(ctx.plugin, "delwarp").usage("<name>").description("delete a warp").minArgs(1)
+                .arg(0, Completions.of(ctx.warps::names))
+                .executor((p, a) -> p.sendMessage(ctx.warps.delete(a[0]) ? "&aWarp deleted." : "&cNo such warp.")).register();
+        ModLoader.command(ctx.plugin, "warps").description("list warps")
+                .executor((p, a) -> p.sendMessage("&eWarps: &f" + String.join(", ", ctx.warps.names()))).register();
+        ModLoader.command(ctx.plugin, "whitelist").usage("<add|remove|list> [player]").description("manage the whitelist")
+                .arg(0, Completions.of("add", "remove", "list", "on", "off"))
+                .arg(1, (sender, args) -> args[0].equalsIgnoreCase("remove") ? new java.util.ArrayList<>(ctx.whitelist.names()) : Completions.players().complete(sender, args))
+                .executor(this::whitelist).register();
     }
 
     private void warp(Player p, String[] a) {
@@ -50,7 +57,6 @@ public final class WorldCommands {
     }
 
     private void setwarp(Player p, String[] a) {
-        if (a.length == 0 || Permissions.isConsole(p)) { p.sendMessage("&cUsage: /setwarp <name>"); return; }
         String name = a[0].toLowerCase(Locale.ROOT);
         if (!Warps.validName(name)) { p.sendMessage("&cWarp names: a-z, 0-9, _ and -"); return; }
         ctx.warps.set(name, p.getLocation());

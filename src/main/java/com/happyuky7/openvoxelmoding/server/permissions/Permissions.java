@@ -35,6 +35,7 @@ public final class Permissions {
     private static volatile Provider provider;
     private static final Map<String, String> COMMAND_NODES = new ConcurrentHashMap<>();
     private static final Set<String> DEFAULTS = ConcurrentHashMap.newKeySet();
+    private static final Set<String> RUNTIME_DEFAULTS = ConcurrentHashMap.newKeySet();   // added by plugins, kept on reload
     private static final Map<String, String> OPS = new ConcurrentHashMap<>();   // lowercase name -> uuid ("" if unknown)
     private static final Path DIR = Paths.get("plugins", "ModLoader");
 
@@ -52,8 +53,17 @@ public final class Permissions {
             catch (Throwable error) { System.err.println("[ModLoader] permission provider " + p.name() + ": " + error); }
         }
         if (isOp(player)) return true;
-        return matches(DEFAULTS, node);
+        return matches(DEFAULTS, node) || matches(RUNTIME_DEFAULTS, node);
     }
+
+    /**
+     * Grants a node to everyone by default (like {@code default: true} in Bukkit). A permission provider
+     * such as LuckPerms can still deny it. Not saved; plugins call it from {@code onEnable}.
+     */
+    public static void addDefault(String node) { if (node != null && !node.trim().isEmpty()) RUNTIME_DEFAULTS.add(node.trim()); }
+
+    /** true if {@code node} is granted to everyone by permissions.yml or {@link #addDefault}. */
+    public static boolean isDefault(String node) { return matches(DEFAULTS, node) || matches(RUNTIME_DEFAULTS, node); }
 
     public static void setProvider(Provider p) {
         provider = p;
@@ -128,6 +138,8 @@ public final class Permissions {
         DEFAULTS.clear();
         DEFAULTS.addAll(y.list("default"));
         DEFAULTS.add("openvoxel.command.mlhello");
+        DEFAULTS.add("openvoxel.command.mlcomplete");
+        DEFAULTS.add("openvoxel.command.mluse");
         for (Map.Entry<String, String> e : y.values().entrySet())
             if (e.getKey().startsWith("commands.")) registerCommand(e.getKey().substring(9), e.getValue());
         OPS.clear();
