@@ -71,6 +71,7 @@ public final class ModLoaderItems {
                     case "leggings": b.tags("kind:leggings").armor("legs", value); break;
                     case "boots": b.tags("kind:boots").armor("feet", value); break;
                     case "food": b.food(value); break;
+                    case "tile": b.tags("tile", "kind:tile").placesBlock("modloader:" + name, name.equals("bed") ? "slab" : "oak_log"); break;
                     default: b.tags(kind, "kind:" + kind).maxStack(64);
                 }
                 b.register();

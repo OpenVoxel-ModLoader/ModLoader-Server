@@ -38,6 +38,8 @@ public final class PlayerCommands {
         c.register("mluse", "", (p, a) -> { if (!Permissions.isConsole(p)) ItemBehaviors.use(p); }, ctx.plugin);
         c.register("mlinteract", "", this::interact, ctx.plugin);
         c.register("mlcraft", "", this::craft, ctx.plugin);
+        c.register("mlplace", "", this::place, ctx.plugin);
+        BlockInteractions.creativeCheck = p -> "creative".equals(ctx.gameModes.of(p));
     }
 
     /** First message of a ModLoader client: answers with version, usable commands, game mode and tab list. */
@@ -59,6 +61,13 @@ public final class PlayerCommands {
     private void interact(Player p, String[] a) {
         if (Permissions.isConsole(p) || a.length < 3 || blocks == null) return;
         try { blocks.interact(p, Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
+        catch (NumberFormatException ignored) { }
+    }
+
+    /** {@code /mlplace <x> <y> <z> <facing>}: place the held ModLoader block item. */
+    private void place(Player p, String[] a) {
+        if (Permissions.isConsole(p) || a.length < 4 || blocks == null) return;
+        try { blocks.place(p, Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]), "creative".equals(ctx.gameModes.of(p))); }
         catch (NumberFormatException ignored) { }
     }
 

@@ -48,7 +48,8 @@ public final class ModItems {
 
     /** Tags understood by the ModLoader core and client (read them with {@link #tagValue}). */
     public static final String TAG_FOOD = "food", TAG_DAMAGE = "damage", TAG_SPEED = "speed", TAG_ARMOR = "armor",
-            TAG_SLOT = "slot", TAG_DURABILITY = "durability", TAG_KIND = "kind", TAG_TIER = "tier";
+            TAG_SLOT = "slot", TAG_DURABILITY = "durability", TAG_KIND = "kind", TAG_TIER = "tier",
+            TAG_BLOCK = "block", TAG_BASE = "base";
 
     /** Integer value of a {@code key:value} tag, or {@code def}. */
     public static int tagValue(Material m, String key, int def) {
@@ -116,6 +117,15 @@ public final class ModItems {
 
         /** Uses before it breaks (block breaks for tools, hits for weapons). Stored per stack in NBT. */
         public Builder durability(int uses) { tags(TAG_DURABILITY + ":" + Math.max(1, uses)); maxStack = 1; return this; }
+
+        /**
+         * Places a ModLoader block on right click. The game only places its own block items, so the ModLoader
+         * client sends {@code /mlplace} and the server puts {@code baseBlock} carrying the code of {@code blockId}
+         * (same encoding as the client's {@code BlockRegistry}); breaking it drops this item back.
+         * @param blockId namespaced block id, e.g. {@code modloader:chest}
+         * @param baseBlock engine block it is stored as, e.g. {@code oak_log}
+         */
+        public Builder placesBlock(String blockId, String baseBlock) { tags(TAG_BLOCK + ":" + blockId, TAG_BASE + ":" + baseBlock); maxStack = 64; return this; }
 
         /**
          * Native behavior with its target. Note: the server only places blocks from block items
