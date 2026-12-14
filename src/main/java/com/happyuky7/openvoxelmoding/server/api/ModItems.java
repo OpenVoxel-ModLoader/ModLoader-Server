@@ -1,7 +1,10 @@
 package com.happyuky7.openvoxelmoding.server.api;
 
+import com.happyuky7.openvoxelmoding.server.command.ItemCommands;
+import net.openvoxel.engine.item.ItemStack;
 import net.openvoxel.engine.item.Material;
 import net.openvoxel.server.ServerItems;
+import net.openvoxel.server.plugin.Player;
 import net.openvoxel.server.plugin.Plugin;
 
 import java.util.ArrayList;
@@ -55,6 +58,17 @@ public final class ModItems {
     }
 
     /** Text value of a {@code key:value} tag, or null. */
+    /**
+     * Gives {@code count} items like {@code /give}: a new kind of item lands in a free hotbar slot,
+     * stacks merge, the rest goes to the inventory and what does not fit is dropped.
+     */
+    public static void give(Player player, Material material, int count) {
+        if (player == null || material == null) return;
+        int stack = Math.max(1, material.maxStack());
+        for (int left = Math.max(0, count); left > 0; left -= stack)
+            ItemCommands.give(player, new ItemStack(material, Math.min(stack, left)));
+    }
+
     public static String tagString(Material m, String key) {
         if (m == null) return null;
         String prefix = key + ":";

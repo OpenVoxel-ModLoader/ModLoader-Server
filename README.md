@@ -56,7 +56,8 @@ melee on swing (the game has no native melee), tool/sword durability stored in N
 
 ### Plugin API (`com.happyuky7.openvoxelmoding.server.api`)
 
-Add `softdepend: [ModLoader]` to your `plugin.yml` and compile against this jar.
+Add `depend: [ModLoader]` to your `plugin.yml` (or `softdepend` plus a `getPlugin("ModLoader") != null`
+check, with the ModLoader calls in a separate class) and compile against this jar.
 
 ```java
 // Commands with permission, usage, aliases and tab completion (ModLoader clients complete them)
@@ -136,7 +137,7 @@ nativo), durabilidad en NBT (`modloader:damage`). Se desactiva con `gameplay.mod
 
 ### API para plugins (`com.happyuky7.openvoxelmoding.server.api`)
 
-Añade `softdepend: [ModLoader]` a tu `plugin.yml` y compila contra este jar. `ModLoader.command`
+Añade `depend: [ModLoader]` (o `softdepend` comprobando `getPlugin("ModLoader") != null`) a tu `plugin.yml` y compila contra este jar. `ModLoader.command`
 (comandos con permiso, uso, alias y autocompletado), `ModItems` (ítems nativos declarados una
 vez), `Tasks`/`Task` (temporizadores y cuentas atrás), `Configs`, `ModLoader.sendTitle` /
 `sendActionBar` / `setSidebar`, `setMotd`, `Permissions.has`, `registerPlaceholder`, `saveWorld`

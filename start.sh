@@ -36,7 +36,9 @@ ARGS=(-Xms"$(cfg jvm min-memory)" -Xmx"$(cfg jvm max-memory)")
 [ "$(cfg jvm use-g1gc)" = "true" ] && ARGS+=(-XX:+UseG1GC)
 AGENT="${OPENVOXEL_MODLOADER_AGENT:-$(ls -t agent/ModLoader-v*-client.jar 2>/dev/null | head -n 1)}"
 if [ -n "$AGENT" ] && [ -f "$AGENT" ]; then ARGS+=("-javaagent:$AGENT=server"); echo "ModLoader agent: $AGENT (native blocks enabled)"; else echo "ModLoader agent not found in agent/ - native mod blocks are disabled (plugins still work)."; fi
-ARGS+=(-cp "$JAR:$PWD/$CORE" com.happyuky7.openvoxelmoding.server.boot.ServerBoot "$@")
+CP="$JAR:$PWD/$CORE"
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) CP="$(cygpath -w "$JAR");$(cygpath -w "$PWD/$CORE")";; esac   # Git Bash on Windows runs a Windows JVM
+ARGS+=(-cp "$CP" com.happyuky7.openvoxelmoding.server.boot.ServerBoot "$@")
 echo "OpenVoxel ModLoader $VERSION server (game $GAME) - output is shown here and saved to logs/latest.log"
 echo "Console: help, say <msg>, players, kick <name>, save, stop   |   Consola: help, say <msg>, players, kick <nombre>, save, stop"
 "$JAVA" "${ARGS[@]}" 2>&1 | tee logs/latest.log
