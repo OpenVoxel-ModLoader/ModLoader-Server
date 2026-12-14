@@ -1,6 +1,7 @@
 package com.happyuky7.openvoxelmoding.server.item;
 
 import com.happyuky7.openvoxelmoding.server.api.ModItems;
+import com.happyuky7.openvoxelmoding.server.api.PlayerMeleeEvent;
 import net.openvoxel.engine.entity.PlayerEntity;
 import net.openvoxel.engine.item.ItemStack;
 import net.openvoxel.engine.item.Material;
@@ -77,7 +78,10 @@ public final class ItemBehaviors implements Listener {
         Player target = targetOf(attacker);
         if (target == null) return;
         lastHit.put(attacker.getName(), now);
-        VoxelServer.damage(target.getEntity(), damage, EntityDamageEvent.Cause.PLUGIN);
+        PlayerMeleeEvent event = new PlayerMeleeEvent(attacker, target, hand, damage);
+        VoxelServer.getPluginManager().post(event);
+        if (event.isCancelled() || event.getDamage() <= 0f) return;
+        VoxelServer.damage(target.getEntity(), event.getDamage(), EntityDamageEvent.Cause.PLUGIN);
         wear(attacker, hand);
     }
 

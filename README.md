@@ -84,7 +84,8 @@ if (Permissions.has(player, "myplugin.vip")) { /* ... */ }
 ModLoader.registerPlaceholder("arena", p -> arenaName(p));
 ```
 
-Events: `ModdedClientJoinEvent` (a player joined with the ModLoader client). Javadoc:
+Events: `ModdedClientJoinEvent` (a player joined with the ModLoader client), `PlayerMeleeEvent`
+(cancellable weapon hit: grace periods, safe zones). Javadoc:
 `./gradlew javadocJar` (`dist/*-javadoc.jar`).
 
 ### Build
@@ -139,7 +140,7 @@ Añade `softdepend: [ModLoader]` a tu `plugin.yml` y compila contra este jar. `M
 (comandos con permiso, uso, alias y autocompletado), `ModItems` (ítems nativos declarados una
 vez), `Tasks`/`Task` (temporizadores y cuentas atrás), `Configs`, `ModLoader.sendTitle` /
 `sendActionBar` / `setSidebar`, `setMotd`, `Permissions.has`, `registerPlaceholder`, `saveWorld`
-y el evento `ModdedClientJoinEvent`. Ver el ejemplo de arriba y
+y los eventos `ModdedClientJoinEvent` y `PlayerMeleeEvent` (golpe cancelable). Ver el ejemplo de arriba y
 [ModLoader-Server-Example](https://github.com/OpenVoxel-ModLoader/ModLoader-Server-Example).
 
 ### Compilar
