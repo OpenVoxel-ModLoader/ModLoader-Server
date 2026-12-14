@@ -1,8 +1,8 @@
 package com.happyuky7.openvoxelmoding.server.net;
 
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.ArrayList;
 import java.util.Collection;

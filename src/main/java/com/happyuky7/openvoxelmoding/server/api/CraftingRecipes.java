@@ -3,8 +3,8 @@ package com.happyuky7.openvoxelmoding.server.api;
 import com.happyuky7.openvoxelmoding.server.core.ModLoaderServer;
 import com.happyuky7.openvoxelmoding.server.crafting.Crafting;
 import com.happyuky7.openvoxelmoding.server.crafting.Recipes;
-import net.openvoxel.server.plugin.VoxelServer;
-import net.openvoxel.server.plugin.Player;
+import net.openvoxel.server.api.VoxelServer;
+import net.openvoxel.server.api.Player;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

@@ -1,6 +1,6 @@
 package com.happyuky7.openvoxelmoding.server.block;
 
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.VoxelServer;
 
 /**
  * ModLoader block codes, identical to the client's {@code BlockRegistry}: a ModLoader block is stored as an

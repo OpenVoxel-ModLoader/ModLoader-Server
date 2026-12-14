@@ -1,7 +1,7 @@
 package com.happyuky7.openvoxelmoding.server.core;
 
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -13,8 +13,7 @@ final class ServerConsole {
 
     static void start() {
         if (Boolean.parseBoolean(System.getProperty("happy.noconsole", "false"))) return;
-        Player console = new Player("CONSOLE", "console", "127.0.0.1");
-        console.messageSink = message -> System.out.println("[console] " + message.replaceAll("(?i)[&§]([0-9a-fk-or]|#[0-9a-f]{6})", ""));
+        Player console = new ConsolePlayer(message -> System.out.println("[console] " + message.replaceAll("(?i)[&§]([0-9a-fk-or]|#[0-9a-f]{6})", "")));
         Thread t = new Thread(() -> {
             System.out.println("[console] ready - type help, say <msg>, players, kick <name>, stop");
             try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
@@ -23,7 +22,7 @@ final class ServerConsole {
                     line = line.trim();
                     if (line.isEmpty()) continue;
                     if (!line.startsWith("/")) line = "/" + line;
-                    VoxelServer.getCommandManager().dispatch(console, line);
+                    ConsolePlayer.dispatch(console, line);
                 }
             } catch (Exception error) { System.out.println("[console] closed: " + error.getMessage()); }
         }, "ModLoader-console");

@@ -6,7 +6,7 @@ import com.happyuky7.openvoxelmoding.server.net.ClientChannel;
 import net.openvoxel.engine.item.Inventory;
 import net.openvoxel.engine.item.ItemStack;
 import net.openvoxel.engine.item.Material;
-import net.openvoxel.server.plugin.Player;
+import net.openvoxel.server.api.Player;
 
 import java.util.ArrayList;
 import java.util.List;

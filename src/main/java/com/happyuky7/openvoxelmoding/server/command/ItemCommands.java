@@ -10,8 +10,8 @@ import net.openvoxel.engine.item.Inventory;
 import net.openvoxel.engine.item.ItemFactory;
 import net.openvoxel.engine.item.ItemStack;
 import net.openvoxel.engine.item.Material;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.ArrayList;
 import java.util.List;

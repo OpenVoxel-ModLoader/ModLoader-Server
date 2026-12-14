@@ -1,6 +1,6 @@
 package com.happyuky7.openvoxelmoding.server.api;
 
-import net.openvoxel.server.plugin.Player;
+import net.openvoxel.server.api.Player;
 
 import java.util.List;
 

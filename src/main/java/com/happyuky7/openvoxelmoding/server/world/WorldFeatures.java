@@ -1,7 +1,7 @@
 package com.happyuky7.openvoxelmoding.server.world;
 
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

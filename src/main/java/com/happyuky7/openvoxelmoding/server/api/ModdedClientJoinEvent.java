@@ -1,7 +1,7 @@
 package com.happyuky7.openvoxelmoding.server.api;
 
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.event.player.PlayerEvent;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.event.player.PlayerEvent;
 
 /**
  * Posted when a player's ModLoader client introduces itself (a moment after {@code PlayerJoinEvent}).

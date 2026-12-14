@@ -16,10 +16,10 @@ import com.happyuky7.openvoxelmoding.server.listener.PlayerListener;
 import com.happyuky7.openvoxelmoding.server.listener.WorldListener;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
 import com.happyuky7.openvoxelmoding.server.world.WorldFeatures;
-import net.openvoxel.server.plugin.CommandManager;
-import net.openvoxel.server.plugin.Plugin;
-import net.openvoxel.server.plugin.PluginManager;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.CommandManager;
+import net.openvoxel.server.api.Plugin;
+import net.openvoxel.server.api.PluginManager;
+import net.openvoxel.server.api.VoxelServer;
 
 /**
  * Plugin entry point: loads the configuration, registers items, listeners and commands, starts the tab list and the console.

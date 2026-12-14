@@ -6,7 +6,7 @@ import net.openvoxel.engine.world.Chunk;
 import net.openvoxel.engine.world.blockentity.BlockEntity;
 import net.openvoxel.engine.world.blockentity.BlockEntityType;
 import net.openvoxel.engine.world.blockentity.ContainerBlockEntity;
-import net.openvoxel.server.plugin.Player;
+import net.openvoxel.server.api.Player;
 
 import java.util.Collections;
 

@@ -1,8 +1,8 @@
 package com.happyuky7.openvoxelmoding.server.api;
 
-import net.openvoxel.server.plugin.Plugin;
-import net.openvoxel.server.plugin.Scheduler;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Plugin;
+import net.openvoxel.server.api.Scheduler;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.function.IntConsumer;
 

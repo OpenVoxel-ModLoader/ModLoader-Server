@@ -1,7 +1,7 @@
 package com.happyuky7.openvoxelmoding.server.world;
 
 import com.happyuky7.openvoxelmoding.server.config.PropertiesFile;
-import net.openvoxel.server.plugin.Location;
+import net.openvoxel.server.api.Location;
 
 import java.util.ArrayList;
 import java.util.Collections;

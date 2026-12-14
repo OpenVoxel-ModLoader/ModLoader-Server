@@ -9,7 +9,7 @@ import com.happyuky7.openvoxelmoding.server.player.GameModes;
 import com.happyuky7.openvoxelmoding.server.player.Whitelist;
 import com.happyuky7.openvoxelmoding.server.tablist.TabList;
 import com.happyuky7.openvoxelmoding.server.world.Warps;
-import net.openvoxel.server.plugin.Plugin;
+import net.openvoxel.server.api.Plugin;
 
 /** The server components, created once by {@link ModLoaderServer} and handed to commands and listeners. */
 public final class ServerContext {

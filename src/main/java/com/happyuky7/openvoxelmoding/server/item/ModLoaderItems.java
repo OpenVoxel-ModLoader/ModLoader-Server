@@ -2,7 +2,7 @@ package com.happyuky7.openvoxelmoding.server.item;
 
 import com.happyuky7.openvoxelmoding.server.api.ModItems;
 import net.openvoxel.engine.item.Material;
-import net.openvoxel.server.plugin.Plugin;
+import net.openvoxel.server.api.Plugin;
 
 import java.util.ArrayList;
 import java.util.Collections;

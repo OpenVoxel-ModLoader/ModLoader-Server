@@ -1,9 +1,9 @@
 package com.happyuky7.openvoxelmoding.server.api;
 
 import net.openvoxel.engine.item.ItemStack;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.event.Cancellable;
-import net.openvoxel.server.plugin.event.player.PlayerEvent;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.event.Cancellable;
+import net.openvoxel.server.api.event.player.PlayerEvent;
 
 /**
  * Posted before a ModLoader weapon swing hurts another player (the game has no melee of its own;

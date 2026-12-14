@@ -3,7 +3,7 @@ package com.happyuky7.openvoxelmoding.server.command;
 import com.happyuky7.openvoxelmoding.server.api.Completer;
 import com.happyuky7.openvoxelmoding.server.api.Completions;
 import com.happyuky7.openvoxelmoding.server.net.ClientChannel;
-import net.openvoxel.server.plugin.Player;
+import net.openvoxel.server.api.Player;
 
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -4,8 +4,8 @@ import net.openvoxel.engine.entity.Entity;
 import net.openvoxel.engine.item.ItemStack;
 import net.openvoxel.engine.world.Chunk;
 import net.openvoxel.engine.world.World;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;

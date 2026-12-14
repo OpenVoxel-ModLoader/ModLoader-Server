@@ -2,10 +2,10 @@ package com.happyuky7.openvoxelmoding.server.api;
 
 import com.happyuky7.openvoxelmoding.server.command.CommandRegistry;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.CommandManager;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.Plugin;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.CommandManager;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.Plugin;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -7,10 +7,10 @@ import com.happyuky7.openvoxelmoding.server.core.ServerContext;
 import com.happyuky7.openvoxelmoding.server.net.ClientChannel;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
 import net.openvoxel.engine.EngineVersion;
-import net.openvoxel.server.plugin.CommandManager;
-import net.openvoxel.server.plugin.PluginManager;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.CommandManager;
+import net.openvoxel.server.api.PluginManager;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.Arrays;
 import java.util.StringJoiner;
@@ -41,7 +41,7 @@ public final class ChatCommands {
             int max = ctx.settings.maxPlayers();
             p.sendMessage("Online (" + VoxelServer.getOnlinePlayers().size() + (max > 0 ? "/" + max : "") + "): " + names);
         }, ctx.plugin);
-        c.register("list", "Alias of /players", (p, a) -> c.dispatch(p, "/players"), ctx.plugin);
+        c.register("list", "Alias of /players", (p, a) -> com.happyuky7.openvoxelmoding.server.core.ConsolePlayer.dispatch(p, "/players"), ctx.plugin);
         ModLoader.command(ctx.plugin, "msg").usage("<player> <message>").description("private message").aliases("tell", "w")
                 .minArgs(2).arg(0, Completions.players()).executor(this::msg).register();
         Permissions.registerCommand("list", "openvoxel.command.list");

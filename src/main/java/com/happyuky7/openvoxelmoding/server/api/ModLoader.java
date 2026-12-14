@@ -6,8 +6,8 @@ import com.happyuky7.openvoxelmoding.server.core.BuildInfo;
 import com.happyuky7.openvoxelmoding.server.core.ModLoaderServer;
 import com.happyuky7.openvoxelmoding.server.core.Placeholders;
 import com.happyuky7.openvoxelmoding.server.core.ServerContext;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.Plugin;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.Plugin;
 
 import java.util.Arrays;
 import java.util.List;

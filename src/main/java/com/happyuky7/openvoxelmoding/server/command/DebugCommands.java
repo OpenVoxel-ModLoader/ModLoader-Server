@@ -1,9 +1,9 @@
 package com.happyuky7.openvoxelmoding.server.command;
 
 import com.happyuky7.openvoxelmoding.server.core.ServerContext;
-import net.openvoxel.server.plugin.CommandManager;
-import net.openvoxel.server.plugin.Location;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.CommandManager;
+import net.openvoxel.server.api.Location;
+import net.openvoxel.server.api.VoxelServer;
 
 /** Test commands from {@code plugins/ModLoaderServer/config.yml}: /modtest /modreload /platform. */
 public final class DebugCommands {

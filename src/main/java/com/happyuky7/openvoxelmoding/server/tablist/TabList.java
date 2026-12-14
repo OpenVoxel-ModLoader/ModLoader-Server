@@ -4,9 +4,9 @@ import com.happyuky7.openvoxelmoding.server.config.Yaml;
 import com.happyuky7.openvoxelmoding.server.core.Placeholders;
 import com.happyuky7.openvoxelmoding.server.net.ClientChannel;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.Plugin;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.Plugin;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.ArrayList;
 import java.util.Comparator;

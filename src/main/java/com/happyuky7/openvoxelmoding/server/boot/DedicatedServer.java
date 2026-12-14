@@ -3,9 +3,9 @@ package com.happyuky7.openvoxelmoding.server.boot;
 import com.happyuky7.openvoxelmoding.server.core.BuildInfo;
 import net.openvoxel.engine.EngineVersion;
 import net.openvoxel.server.GameServer;
-import net.openvoxel.server.plugin.Plugin;
-import net.openvoxel.server.plugin.PluginManager;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Plugin;
+import net.openvoxel.server.api.PluginManager;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.io.File;
 import java.lang.reflect.Field;
@@ -55,7 +55,7 @@ public final class DedicatedServer {
         com.happyuky7.openvoxelmoding.server.block.Containers.registerTypes();   // before any chunk with a chest loads
 
         GameServer gs = new GameServer(seed, o.onlineMode, o.authServer, o.serverId, worldDir);
-        PluginManager manager = new PluginManager();
+        net.openvoxel.server.PluginManagerImpl manager = new net.openvoxel.server.PluginManagerImpl();
         gs.enablePlugins(manager);
         manager.loadAll(plugins, gs.pluginApi());
         world = readWorld(gs);

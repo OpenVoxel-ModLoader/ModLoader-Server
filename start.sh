@@ -3,7 +3,7 @@
 # Runs the game's GameServer headless (game 0.0.8-Debug has no server jar of its own) through the ModLoader boot.
 set -uo pipefail
 cd "$(dirname "$0")"
-VERSION="1.2.0"; GAME="0.0.8-Debug"
+VERSION="1.2.1"; GAME="0.0.8-Debug"
 cfg() { awk -v sec="$1" -v key="$2" '
   /^[^ #][^:]*:[ ]*$/ { s=$1; sub(":","",s); next }
   /^  [a-z-]+:/ { k=$1; sub(":","",k); if (s==sec && k==key) { $1=""; sub(/^ +/,""); gsub(/^["'"'"']|["'"'"']$/,""); print; exit } }' server.properties.yml; }

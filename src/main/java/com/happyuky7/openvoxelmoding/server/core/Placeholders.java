@@ -2,8 +2,8 @@ package com.happyuky7.openvoxelmoding.server.core;
 
 import com.happyuky7.openvoxelmoding.server.config.ServerSettings;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

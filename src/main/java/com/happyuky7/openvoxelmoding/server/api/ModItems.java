@@ -4,8 +4,9 @@ import com.happyuky7.openvoxelmoding.server.command.ItemCommands;
 import net.openvoxel.engine.item.ItemStack;
 import net.openvoxel.engine.item.Material;
 import net.openvoxel.server.ServerItems;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.Plugin;
+import net.openvoxel.server.api.item.ItemDef;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.Plugin;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -138,7 +139,7 @@ public final class ModItems {
         public Material register() {
             Material existing = Material.byName(name);
             if (existing != null) return existing;
-            ServerItems.ItemDef def = ServerItems.item(name);
+            ItemDef def = ServerItems.item(name);
             if (owner != null) def.ownedBy(owner);
             if (texture != null) def.texture(texture);
             if (model != null) def.model(model);

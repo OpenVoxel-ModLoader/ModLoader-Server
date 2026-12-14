@@ -2,10 +2,10 @@ package com.happyuky7.openvoxelmoding.server.listener;
 
 import com.happyuky7.openvoxelmoding.server.net.ClientChannel;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.event.EventHandler;
-import net.openvoxel.server.plugin.event.EventPriority;
-import net.openvoxel.server.plugin.event.Listener;
-import net.openvoxel.server.plugin.event.player.PlayerCommandPreprocessEvent;
+import net.openvoxel.server.api.event.EventHandler;
+import net.openvoxel.server.api.event.EventPriority;
+import net.openvoxel.server.api.event.Listener;
+import net.openvoxel.server.api.event.player.PlayerCommandPreprocessEvent;
 
 import java.util.Locale;
 

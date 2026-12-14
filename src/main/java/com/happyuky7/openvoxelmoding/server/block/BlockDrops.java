@@ -3,12 +3,12 @@ package com.happyuky7.openvoxelmoding.server.block;
 import com.happyuky7.openvoxelmoding.server.api.ModItems;
 import net.openvoxel.engine.item.ItemStack;
 import net.openvoxel.engine.item.Material;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
-import net.openvoxel.server.plugin.event.EventHandler;
-import net.openvoxel.server.plugin.event.EventPriority;
-import net.openvoxel.server.plugin.event.Listener;
-import net.openvoxel.server.plugin.event.block.BlockBreakEvent;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
+import net.openvoxel.server.api.event.EventHandler;
+import net.openvoxel.server.api.event.EventPriority;
+import net.openvoxel.server.api.event.Listener;
+import net.openvoxel.server.api.event.block.BlockBreakEvent;
 
 import java.util.HashMap;
 import java.util.Locale;

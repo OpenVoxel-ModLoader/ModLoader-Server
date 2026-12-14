@@ -2,15 +2,15 @@ package com.happyuky7.openvoxelmoding.server.listener;
 
 import com.happyuky7.openvoxelmoding.server.core.ServerContext;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.Location;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
-import net.openvoxel.server.plugin.event.EventHandler;
-import net.openvoxel.server.plugin.event.EventPriority;
-import net.openvoxel.server.plugin.event.Listener;
-import net.openvoxel.server.plugin.event.player.PlayerJoinEvent;
-import net.openvoxel.server.plugin.event.player.PlayerQuitEvent;
-import net.openvoxel.server.plugin.event.player.PlayerRespawnEvent;
+import net.openvoxel.server.api.Location;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
+import net.openvoxel.server.api.event.EventHandler;
+import net.openvoxel.server.api.event.EventPriority;
+import net.openvoxel.server.api.event.Listener;
+import net.openvoxel.server.api.event.player.PlayerJoinEvent;
+import net.openvoxel.server.api.event.player.PlayerQuitEvent;
+import net.openvoxel.server.api.event.player.PlayerRespawnEvent;
 
 /** Join checks (whitelist, max players), welcome messages, respawn at the world spawn. */
 public final class PlayerListener implements Listener {

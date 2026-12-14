@@ -1,7 +1,7 @@
 package com.happyuky7.openvoxelmoding.server.api;
 
-import net.openvoxel.server.plugin.Plugin;
-import net.openvoxel.server.plugin.YamlConfig;
+import net.openvoxel.server.api.Plugin;
+import net.openvoxel.server.api.YamlConfig;
 
 import java.io.File;
 import java.nio.file.Files;

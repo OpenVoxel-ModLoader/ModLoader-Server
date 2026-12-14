@@ -5,8 +5,8 @@ import com.happyuky7.openvoxelmoding.server.api.ModLoader;
 import com.happyuky7.openvoxelmoding.server.boot.DedicatedServer;
 import com.happyuky7.openvoxelmoding.server.core.ServerContext;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.Arrays;
 import java.util.Locale;

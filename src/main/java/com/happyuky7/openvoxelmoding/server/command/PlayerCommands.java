@@ -9,9 +9,9 @@ import com.happyuky7.openvoxelmoding.server.crafting.Crafting;
 import com.happyuky7.openvoxelmoding.server.item.ItemBehaviors;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
 import com.happyuky7.openvoxelmoding.server.player.GameModes;
-import net.openvoxel.server.plugin.CommandManager;
-import net.openvoxel.server.plugin.Player;
-import net.openvoxel.server.plugin.VoxelServer;
+import net.openvoxel.server.api.CommandManager;
+import net.openvoxel.server.api.Player;
+import net.openvoxel.server.api.VoxelServer;
 
 import java.util.Arrays;
 import java.util.List;
