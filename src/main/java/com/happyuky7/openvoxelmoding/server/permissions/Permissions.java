@@ -185,6 +185,7 @@ public final class Permissions {
         DEFAULTS.add("openvoxel.command.mlcraft");
         DEFAULTS.add("openvoxel.command.mlinteract");
         DEFAULTS.add("openvoxel.command.mlplace");
+        DEFAULTS.add("openvoxel.command.mlmobloot");
         for (Map.Entry<String, String> e : y.values().entrySet())
             if (e.getKey().startsWith("commands.")) registerCommand(e.getKey().substring(9), e.getValue());
         OPS.clear();

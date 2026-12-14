@@ -33,6 +33,8 @@ public final class ItemCommands {
     public void register() {
         ModLoader.command(ctx.plugin, "give").usage("[player] <item> [count]").description("give items")
                 .minArgs(1).completer(giveCompleter()).executor(this::give).register();
+        ModLoader.command(ctx.plugin, "clear").usage("[player] [item]").description("empty an inventory (or remove one item)")
+                .arg(0, Completions.players()).arg(1, Completions.materials()).executor(this::clear).register();
         ModLoader.command(ctx.plugin, "items").usage("[filter]").description("list item names for /give")
                 .arg(0, Completions.none()).executor(this::items).register();
     }
@@ -57,6 +59,32 @@ public final class ItemCommands {
         if (m == null) m = Material.byName(n.toLowerCase(Locale.ROOT));
         if (m == null) m = Material.byName("block:" + n.toLowerCase(Locale.ROOT));
         return m;
+    }
+
+    /** {@code /clear [player] [item]}: empties the inventory (hotbar, storage, hands) or removes one kind of item. */
+    private void clear(Player sender, String[] a) {
+        Player target = sender;
+        int i = 0;
+        if (a.length > 0 && VoxelServer.getPlayer(a[0]) != null && (a.length > 1 || material(a[0]) == null)) { target = VoxelServer.getPlayer(a[0]); i = 1; }
+        else if (Permissions.isConsole(sender)) { sender.sendMessage("Usage from console: clear <player> [item]"); return; }
+        if (target != sender && !Permissions.has(sender, "openvoxel.command.clear.others")) { sender.sendMessage("&cYou can't clear other players &8(openvoxel.command.clear.others)"); return; }
+        Material only = null;
+        if (i < a.length) {
+            only = material(a[i]);
+            if (only == null) { sender.sendMessage("&cUnknown item: " + a[i]); return; }
+        }
+        Inventory inv = target.getInventory();
+        if (inv == null) { sender.sendMessage("&c" + target.getName() + " has not spawned yet."); return; }
+        int removed = 0;
+        for (int s = 0; s < inv.size(); s++) {
+            ItemStack st = inv.get(s);
+            if (st == null || (only != null && st.material() != only)) continue;
+            removed += st.count();
+            inv.set(s, null);
+        }
+        String what = removed + " item(s)" + (only != null ? " of " + only.itemName() : "");
+        if (target != sender) { sender.sendMessage("&aRemoved " + what + " from " + target.getName() + "."); target.sendMessage("&7Your inventory was cleared."); }
+        else sender.sendMessage("&aRemoved " + what + ".");
     }
 
     private void give(Player sender, String[] a) {

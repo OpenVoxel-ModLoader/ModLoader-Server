@@ -50,6 +50,7 @@ public final class ModLoaderServer extends Plugin {
         plugins.registerEvents(new PlayerListener(ctx), this);
         BlockInteractions blocks = new BlockInteractions(this, ctx.channel);
         plugins.registerEvents(blocks, this);
+        plugins.registerEvents(new com.happyuky7.openvoxelmoding.server.block.BlockDrops(p -> "creative".equals(ctx.gameModes.of(p))), this);
         if (dedicated) plugins.registerEvents(new WorldListener(new WorldFeatures(ctx.config.asMap())), this);
 
         context = ctx;

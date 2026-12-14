@@ -39,6 +39,7 @@ public final class PlayerCommands {
         c.register("mlinteract", "", this::interact, ctx.plugin);
         c.register("mlcraft", "", this::craft, ctx.plugin);
         c.register("mlplace", "", this::place, ctx.plugin);
+        c.register("mlmobloot", "", this::mobLoot, ctx.plugin);
         BlockInteractions.creativeCheck = p -> "creative".equals(ctx.gameModes.of(p));
     }
 
@@ -62,6 +63,34 @@ public final class PlayerCommands {
         if (Permissions.isConsole(p) || a.length < 3 || blocks == null) return;
         try { blocks.interact(p, Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
         catch (NumberFormatException ignored) { }
+    }
+
+    private final java.util.Map<String, Long> lastMobLoot = new java.util.HashMap<>();
+
+    /**
+     * {@code /mlmobloot <pig|zombie> <x> <y> <z>}: a ModLoader client killed one of its (client-side) mobs; the
+     * server drops the loot as a real item. Limited to the player's reach and one kill per 0.4 s, survival only.
+     */
+    private void mobLoot(Player p, String[] a) {
+        if (Permissions.isConsole(p) || a.length < 4 || p.getEntity() == null || p.getEntity().dead) return;
+        if ("creative".equals(ctx.gameModes.of(p))) return;
+        double x, y, z;
+        try { x = Double.parseDouble(a[1]); y = Double.parseDouble(a[2]); z = Double.parseDouble(a[3]); } catch (NumberFormatException e) { return; }
+        double dx = p.getX() - x, dy = p.getY() - y, dz = p.getZ() - z;
+        if (dx * dx + dy * dy + dz * dz > 8 * 8) return;
+        long now = System.nanoTime();
+        Long last = lastMobLoot.get(p.getName());
+        if (last != null && now - last < 400_000_000L) return;
+        lastMobLoot.put(p.getName(), now);
+        java.util.Random r = new java.util.Random();
+        String item; int count;
+        switch (a[0].toLowerCase(java.util.Locale.ROOT)) {
+            case "pig": item = "porkchop"; count = 1 + r.nextInt(2); break;
+            case "zombie": if (r.nextFloat() >= 0.8f) return; item = "rotten_flesh"; count = 1 + r.nextInt(2); break;
+            default: return;
+        }
+        net.openvoxel.engine.item.Material m = net.openvoxel.engine.item.Material.byName(item);
+        if (m != null) com.happyuky7.openvoxelmoding.server.block.BlockDrops.drop(new net.openvoxel.engine.item.ItemStack(m, count), x, y + 0.3, z);
     }
 
     /** {@code /mlplace <x> <y> <z> <facing>}: place the held ModLoader block item. */

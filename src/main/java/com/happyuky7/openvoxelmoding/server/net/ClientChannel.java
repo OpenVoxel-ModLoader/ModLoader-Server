@@ -62,7 +62,7 @@ public final class ClientChannel {
 
     /** Internal channel commands, never listed or gated. */
     public static boolean isHidden(String command) { return command.equals("mlhello") || command.equals("mlcomplete") || command.equals("mluse")
-            || command.equals("mlcraft") || command.equals("mlinteract") || command.equals("mlplace"); }
+            || command.equals("mlcraft") || command.equals("mlinteract") || command.equals("mlplace") || command.equals("mlmobloot"); }
 
     /** Re-sends the usable command list (after op/deop or a permission change). */
     public void refreshCommands(Player p) { if (isModded(p)) send(p, "cmds " + String.join(",", usableCommands(p))); }
