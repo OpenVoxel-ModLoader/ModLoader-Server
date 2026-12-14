@@ -12,10 +12,10 @@ mods/*
 agent/*
 !agent/README.txt
 logs/*
-crash-reports/
-world/
+/crash-reports/
+/world/
 !**/.gitkeep
-bin/
+/bin/
 .settings/
 .project
 .classpath
