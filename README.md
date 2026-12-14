@@ -54,6 +54,17 @@ native one, adds permissions (`openvoxel.command.give`, `.give.others`) and acce
 melee on swing (the game has no native melee), tool/sword durability stored in NBT
 (`modloader:damage`). Disable with `gameplay.modloader-items: false`.
 
+### Crafting, chests, beds and singleplayer
+
+- Crafting runs on the server against the native inventory: the ModLoader client gets the recipe list
+  (`ML:recipes`) and crafts with `/mlcraft <recipe> [times]`; 3x3 recipes need a crafting table within 6 blocks.
+- Chests are native container block entities: right-click (`/mlinteract x y z` from the client) opens the
+  game's container screen, the contents are saved in the world and dropped when the chest is broken.
+  Crafting tables answer `ML:openui crafting3 x y z`; beds set the respawn point (`plugins/ModLoader/beds.properties`).
+- Singleplayer: the ModLoader client runs this jar inside the integrated server (`boot.Integrated.prepare`).
+  There is no console or autosave there, the files live in that server's plugins folder, and the local
+  player is an operator while the world allows cheats (`<world>/modloader/world.properties`, `cheats`).
+
 ### Plugin API (`com.happyuky7.openvoxelmoding.server.api`)
 
 Add `depend: [ModLoader]` to your `plugin.yml` (or `softdepend` plus a `getPlugin("ModLoader") != null`
@@ -134,6 +145,14 @@ clientes los reciben por el registro de ítems del juego, también los clientes 
 `.give.others`). Comportamiento en servidor: comer (clic derecho en un bloque o `/mluse` desde el
 cliente ModLoader), golpe con espada al hacer swing (el juego no tiene combate cuerpo a cuerpo
 nativo), durabilidad en NBT (`modloader:damage`). Se desactiva con `gameplay.modloader-items: false`.
+
+### Crafteo, cofres, camas y un jugador
+
+El crafteo se hace en el servidor sobre el inventario nativo (`/mlcraft`, lista `ML:recipes`; las recetas 3x3
+necesitan una mesa a 6 bloques). Los cofres son contenedores nativos guardados con el mundo (se abren con
+`/mlinteract` desde el cliente y sueltan su contenido al romperse); la mesa abre la rejilla 3x3 del cliente y
+la cama fija el punto de reaparición. En un jugador el núcleo corre dentro del servidor integrado, sin consola,
+con sus ficheros en esa carpeta de plugins, y el jugador local es operador si el mundo permite trucos.
 
 ### API para plugins (`com.happyuky7.openvoxelmoding.server.api`)
 

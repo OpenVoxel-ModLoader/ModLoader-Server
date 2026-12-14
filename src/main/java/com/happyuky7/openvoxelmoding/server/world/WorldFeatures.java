@@ -1,11 +1,11 @@
 package com.happyuky7.openvoxelmoding.server.world;
 
+import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
 import net.openvoxel.server.plugin.VoxelServer;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.Collections;
 import java.util.HashSet;
@@ -29,7 +29,7 @@ public final class WorldFeatures {
         try { parsed = Long.parseLong(config.getOrDefault("world.features.seed-salt", "7351")); }
         catch (NumberFormatException ignored) { parsed = 7351L; }
         salt = parsed;
-        index = Paths.get("plugins", "ModLoaderServer", "generated-chunks-" + salt + ".txt");
+        index = Permissions.dataFolder().resolveSibling("ModLoaderServer").resolve("generated-chunks-" + salt + ".txt");
         loadIndex();
     }
 

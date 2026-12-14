@@ -35,10 +35,10 @@ public final class AdminCommands {
         ModLoader.command(ctx.plugin, "save").description("save the world now").aliases("save-all")
                 .executor((p, a) -> p.sendMessage(DedicatedServer.save() ? "&aWorld saved." : "&cSaving is only available on the ModLoader dedicated server.")).register();
         ModLoader.command(ctx.plugin, "stop").description("stop the server (saves the world)").executor((p, a) -> {
+            if (!DedicatedServer.isRunning()) { p.sendMessage("&cThis is a singleplayer world: leave it from the pause menu."); return; }
             VoxelServer.broadcast("&cServer is stopping.");
             System.out.println("[console] stopping server");
-            if (DedicatedServer.isRunning()) DedicatedServer.requestStop();
-            else new Thread(() -> { try { Thread.sleep(300); } catch (InterruptedException ignored) { } System.exit(0); }, "stop").start();
+            DedicatedServer.requestStop();
         }).register();
     }
 

@@ -32,14 +32,16 @@ public final class DedicatedServer {
     private static volatile int port = -1;
     private static final CountDownLatch STOPPED = new CountDownLatch(1);
     private static boolean stopping;
+    private static volatile boolean dedicated;
 
     /** true when this JVM runs the ModLoader dedicated server (false inside a client/integrated server). */
-    public static boolean isRunning() { return server != null; }
+    public static boolean isRunning() { return dedicated; }
 
     /** Port the server listens on, or -1. */
     public static int port() { return port; }
 
     public static void run(BootOptions o) throws Exception {
+        dedicated = true;
         System.setProperty("openvoxel.headless", "true");
         System.setProperty("java.awt.headless", "true");
         String game = EngineVersion.get();
@@ -50,6 +52,7 @@ public final class DedicatedServer {
         System.out.println("[ModLoader] world " + worldDir + " (seed " + seed + ")");
         File plugins = new File("plugins");
         CorePlugin.install(plugins);
+        com.happyuky7.openvoxelmoding.server.block.Containers.registerTypes();   // before any chunk with a chest loads
 
         GameServer gs = new GameServer(seed, o.onlineMode, o.authServer, o.serverId, worldDir);
         PluginManager manager = new PluginManager();

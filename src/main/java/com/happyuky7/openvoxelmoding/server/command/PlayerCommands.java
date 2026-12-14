@@ -3,7 +3,9 @@ package com.happyuky7.openvoxelmoding.server.command;
 import com.happyuky7.openvoxelmoding.server.api.Completions;
 import com.happyuky7.openvoxelmoding.server.api.ModLoader;
 import com.happyuky7.openvoxelmoding.server.api.ModdedClientJoinEvent;
+import com.happyuky7.openvoxelmoding.server.block.BlockInteractions;
 import com.happyuky7.openvoxelmoding.server.core.ServerContext;
+import com.happyuky7.openvoxelmoding.server.crafting.Crafting;
 import com.happyuky7.openvoxelmoding.server.item.ItemBehaviors;
 import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
 import com.happyuky7.openvoxelmoding.server.player.GameModes;
@@ -16,12 +18,15 @@ import java.util.List;
 
 /**
  * Commands for ModLoader clients: /gamemode (/gm) and the hidden channel commands /mlhello,
- * /mlcomplete and /mluse (right click in the air with the held item, e.g. eating) (see {@link com.happyuky7.openvoxelmoding.server.net.ClientChannel}).
+ * /mlcomplete, /mluse (right click in the air with the held item, e.g. eating), /mlinteract (right click on a
+ * chest, crafting table or bed) and /mlcraft (crafting) (see {@link com.happyuky7.openvoxelmoding.server.net.ClientChannel}).
  */
 public final class PlayerCommands {
     private final ServerContext ctx;
 
-    public PlayerCommands(ServerContext ctx) { this.ctx = ctx; }
+    private final BlockInteractions blocks;
+
+    public PlayerCommands(ServerContext ctx, BlockInteractions blocks) { this.ctx = ctx; this.blocks = blocks; }
 
     public void register(CommandManager c) {
         ModLoader.command(ctx.plugin, "gamemode").usage("<creative|survival> [player]").description("change game mode (ModLoader clients)")
@@ -31,6 +36,8 @@ public final class PlayerCommands {
         c.register("mlhello", "", (p, a) -> hello(p, a.length > 0 ? a[0] : "?"), ctx.plugin);
         c.register("mlcomplete", "", this::complete, ctx.plugin);
         c.register("mluse", "", (p, a) -> { if (!Permissions.isConsole(p)) ItemBehaviors.use(p); }, ctx.plugin);
+        c.register("mlinteract", "", this::interact, ctx.plugin);
+        c.register("mlcraft", "", this::craft, ctx.plugin);
     }
 
     /** First message of a ModLoader client: answers with version, usable commands, game mode and tab list. */
@@ -42,9 +49,25 @@ public final class PlayerCommands {
         ctx.channel.refreshCommands(p);
         ctx.channel.send(p, "gm " + ctx.gameModes.of(p));
         ctx.tabList.send(p);
+        Crafting.sendRecipes(ctx.channel, p);
         if (!first) return;
         System.out.println("[ModLoader] " + p.getName() + " uses ModLoader client " + clientVersion);
         VoxelServer.getPluginManager().post(new ModdedClientJoinEvent(p, clientVersion));
+    }
+
+    /** {@code /mlinteract <x> <y> <z>}: right click on a block (chest, crafting table, bed). */
+    private void interact(Player p, String[] a) {
+        if (Permissions.isConsole(p) || a.length < 3 || blocks == null) return;
+        try { blocks.interact(p, Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
+        catch (NumberFormatException ignored) { }
+    }
+
+    /** {@code /mlcraft <recipeId> [times]}. */
+    private void craft(Player p, String[] a) {
+        if (Permissions.isConsole(p) || a.length == 0) return;
+        int times = 1;
+        if (a.length > 1) try { times = Integer.parseInt(a[1]); } catch (NumberFormatException ignored) { }
+        Crafting.craft(p, a[0], times);
     }
 
     /** {@code /mlcomplete <argIndex> <tokens...>}: answers {@code comp <argIndex> <tokens...>\t<suggestions>}. */

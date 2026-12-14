@@ -1,9 +1,10 @@
 package com.happyuky7.openvoxelmoding.server.config;
 
+import com.happyuky7.openvoxelmoding.server.permissions.Permissions;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,7 +17,7 @@ public final class PluginConfig {
         values.put("welcome.enabled", "true"); values.put("welcome.message", "&aModLoader server active. Use &e/modtest&a.");
         values.put("messages.test", "&b[ModLoader] Server mod system is working."); values.put("platform.radius", "2"); values.put("platform.block", "stone");
         values.put("world.features.enabled", "true"); values.put("world.features.seed-salt", "7351");
-        Path path = Paths.get("plugins", "ModLoaderServer", "config.yml");
+        Path path = Permissions.dataFolder().resolveSibling("ModLoaderServer").resolve("config.yml");
         try {
             Files.createDirectories(path.getParent());
             if (!Files.exists(path)) Files.writeString(path, "welcome.enabled: true\nwelcome.message: '&aModLoader server active. Use &e/modtest&a.'\nmessages.test: '&b[ModLoader] Server mod system is working.'\nplatform.radius: 2\nplatform.block: stone\nworld.features.enabled: true\nworld.features.seed-salt: 7351\n", StandardCharsets.UTF_8);

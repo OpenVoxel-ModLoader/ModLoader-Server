@@ -37,10 +37,13 @@ public final class Permissions {
     private static final Set<String> DEFAULTS = ConcurrentHashMap.newKeySet();
     private static final Set<String> RUNTIME_DEFAULTS = ConcurrentHashMap.newKeySet();   // added by plugins, kept on reload
     private static final Map<String, String> OPS = new ConcurrentHashMap<>();   // lowercase name -> uuid ("" if unknown)
-    private static final Path DIR = Paths.get("plugins", "ModLoader");
+    private static volatile Path DIR = Paths.get("plugins", "ModLoader");
 
     /** {@code plugins/ModLoader}: the folder of every ModLoader server file. */
     public static Path dataFolder() { return DIR; }
+
+    /** Set by the core on enable to its real data folder (the integrated server uses another plugins folder). */
+    public static void setDataFolder(Path folder) { if (folder != null) DIR = folder; }
 
     // ---- public API ------------------------------------------------------------------
 
@@ -76,10 +79,49 @@ public final class Permissions {
     public static boolean isOp(Player player) {
         if (player == null) return false;
         if (isConsole(player)) return true;
+        if (isSingleplayerHost(player)) return true;
         String uuid = OPS.get(player.getName().toLowerCase(Locale.ROOT));
         if (uuid != null) return true;
         String id = player.getUuid();
         return id != null && !id.isEmpty() && OPS.containsValue(id);
+    }
+
+    /**
+     * Singleplayer (integrated server, not the ModLoader dedicated server): the local player is an operator while
+     * the world allows cheats ({@code <world>/modloader/world.properties}: {@code cheats=true|false}, written by the
+     * ModLoader client; missing = allowed). LAN guests are not.
+     */
+    public static boolean isSingleplayerHost(Player player) {
+        if (com.happyuky7.openvoxelmoding.server.boot.DedicatedServer.isRunning() || player == null || !isLoopback(player.getAddress())) return false;
+        return cheatsAllowed();
+    }
+
+    static boolean isLoopback(String address) {
+        if (address == null) return false;
+        String a = address.trim();
+        if (a.startsWith("/")) a = a.substring(1);
+        if (a.startsWith("[")) a = a.substring(1, Math.max(1, a.indexOf(']')));
+        else if (a.indexOf(':') == a.lastIndexOf(':') && a.indexOf(':') > 0) a = a.substring(0, a.indexOf(':'));   // host:port
+        return a.startsWith("127.") || a.equals("::1") || a.equals("0:0:0:0:0:0:0:1") || a.equalsIgnoreCase("localhost");
+    }
+
+    private static volatile long cheatsReadAt;
+    private static volatile boolean cheats = true;
+
+    private static boolean cheatsAllowed() {
+        long now = System.currentTimeMillis();
+        if (now - cheatsReadAt < 2000) return cheats;
+        boolean allowed = true;
+        java.io.File dir = com.happyuky7.openvoxelmoding.server.block.GameAccess.saveDir();
+        java.io.File f = dir == null ? null : new java.io.File(dir, "modloader/world.properties");
+        if (f != null && f.isFile()) {
+            java.util.Properties p = new java.util.Properties();
+            try (java.io.InputStream in = new java.io.FileInputStream(f)) { p.load(in); allowed = !"false".equalsIgnoreCase(p.getProperty("cheats", "true").trim()); }
+            catch (Exception ignored) { }
+        }
+        cheats = allowed;
+        cheatsReadAt = now;
+        return allowed;
     }
 
     public static boolean isConsole(Player player) { return "CONSOLE".equals(player.getName()) && "console".equals(player.getUuid()); }
@@ -140,6 +182,8 @@ public final class Permissions {
         DEFAULTS.add("openvoxel.command.mlhello");
         DEFAULTS.add("openvoxel.command.mlcomplete");
         DEFAULTS.add("openvoxel.command.mluse");
+        DEFAULTS.add("openvoxel.command.mlcraft");
+        DEFAULTS.add("openvoxel.command.mlinteract");
         for (Map.Entry<String, String> e : y.values().entrySet())
             if (e.getKey().startsWith("commands.")) registerCommand(e.getKey().substring(9), e.getValue());
         OPS.clear();
