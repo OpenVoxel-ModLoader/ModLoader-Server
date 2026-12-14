@@ -8,54 +8,141 @@ Part of [github.com/OpenVoxel-ModLoader](https://github.com/OpenVoxel-ModLoader)
 
 ## English
 
-Runs the official OpenVoxel dedicated server unmodified, with the **ModLoader server core**
-plugin (`ModLoader-v1.1.0-pre3-vgame-0.0.8-server.jar`) and any plugins you drop in `mods/`.
+**1.2.0-pre1 — target game build `0.0.8-Debug`.**
 
-Code layout (`src/main/java/com/happyuky7/openvoxelmoding/server/`): `core` (plugin entry, context, console),
-`config`, `permissions` (public API for plugins), `net` (ModLoader client channel), `command`, `listener`,
-`tablist`, `player` and `world`.
-Server plugins use the official plugin API (`net.openvoxel.server.plugin.*`).
+The 0.0.8-Debug game jar no longer ships a dedicated server main class (`ServerMain` was removed;
+the server is the integrated `net.openvoxel.server.GameServer`). This repo now provides one:
+`ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar` is both the **headless dedicated server
+bootstrap** (`ServerBoot`) and the **ModLoader core plugin**. The game jar is used unmodified, on
+the classpath. A server must run the exact same game build as its clients (the handshake kicks a
+different build).
 
-### Run
+Code layout (`src/main/java/com/happyuky7/openvoxelmoding/server/`): `boot` (dedicated server),
+`api` (helper API for plugins), `core`, `config`, `permissions`, `net` (ModLoader client channel),
+`command`, `item` (native ModLoader items), `listener`, `tablist`, `player`, `world`.
 
-1. Download `openvoxel-server-0.0.8-SNAPSHOT.jar` from open-voxel.net and either copy it to
-   `server/openvoxel-server.jar` or set `server.jar` in `server.properties.yml`.
-2. Download the core jar from Releases into `dist/` (or it is built on first start).
-3. `start.bat` (Windows), `start.ps1`, or `./start.sh` (Linux/macOS). Output is shown live and
-   logged to `logs/latest.log`; the window is an interactive console (`help`, `say`, `players`,
-   `kick`, `stop`).
-4. Settings: `server.properties.yml` (port, seed, online mode, memory...). Plugins: `mods/*.jar`
-   are copied to `plugins/` on start.
+### Run a dedicated server
 
-### Core plugin
+1. Put the game jar (`openvoxel-0.0.8-Debug.jar`, the same file the launcher uses) at
+   `server/openvoxel.jar`, or set `server.game-jar` in `server.properties.yml`, or the
+   `OPENVOXEL_GAME_JAR` environment variable. Inside the launcher folder it is found automatically
+   (`Game/versions/0.0.8-Debug/`).
+2. `start.bat` / `start.ps1` (Windows) or `./start.sh` (Linux/macOS). Java 11+ (the launcher's
+   `Game/runtime/jre-11` is used when present). The core jar is built on first start if missing.
+3. Or directly: `java -jar ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar [options]`
+   (it relaunches itself with the game jar on the classpath), or
+   `java -cp openvoxel.jar:ModLoader-...-server.jar com.happyuky7.openvoxelmoding.server.boot.ServerBoot`.
 
-Console commands from stdin, `/help` with colors, `/say`, `/list`, `/players`, `/heal`, `/kick`,
-`/stop`, `/platform`, `/modtest`, `/modreload`, welcome message (`plugins/ModLoaderServer/config.yml`).
+Options (override `server.properties.yml`, section `server`): `--port N`, `--world DIR`,
+`--seed N|random`, `--online-mode true|false`, `--auth-server URL`, `--server-id ID`,
+`--save-interval MIN`, `--game-jar PATH`, `--config FILE`, `--version`, `--help`.
 
-### Examples
+The console reads commands from stdin (`help`, `say`, `players`, `kick`, `save`, `stop`...).
+`stop`, Ctrl+C or SIGTERM disable plugins and save the world. The world folder uses the same
+format as singleplayer saves (`world.properties`), so a singleplayer world can be copied in.
+Plugins: `plugins/*.jar` (`mods/*.jar` are copied there on start). The boot writes
+`plugins/ModLoader-core.jar` (just a `plugin.yml`) so plugins can `depend`/`softdepend` on `ModLoader`.
 
-[ModLoader-Server-Example](https://github.com/OpenVoxel-ModLoader/ModLoader-Server-Example) — Hunger Games mini-game (`/hg start`).
+### Native items
+
+All ModLoader items (tools, swords, armor, food, materials, crafting table, chest, bed) are
+registered as **native game materials** with their textures, so every client gets them through
+the game's own item registry — vanilla clients too. `/give [player] <item> [count]` replaces the
+native one, adds permissions (`openvoxel.command.give`, `.give.others`) and accepts
+`minecraft:`/`modloader:` prefixes and `block:<name>`. Server-side behaviour: eating food
+(right-click a block, or `/mluse` from the ModLoader client for right-click in the air), sword
+melee on swing (the game has no native melee), tool/sword durability stored in NBT
+(`modloader:damage`). Disable with `gameplay.modloader-items: false`.
+
+### Plugin API (`com.happyuky7.openvoxelmoding.server.api`)
+
+Add `softdepend: [ModLoader]` to your `plugin.yml` and compile against this jar.
+
+```java
+// Commands with permission, usage, aliases and tab completion (ModLoader clients complete them)
+ModLoader.command(this, "arena").description("Arena control").usage("<start|stop> [player]")
+    .permission("myplugin.arena").minArgs(1)
+    .arg(0, Completions.of("start", "stop")).arg(1, Completions.players())
+    .executor((player, args) -> { /* ... */ }).register();
+
+// Native items, declared once: work in singleplayer and on dedicated servers
+ModItems.of(this).item("ruby").texture("textures/ruby.png").maxStack(64).tags("gem").register();
+ModItems.of(this).item("ruby_apple").texture("textures/ruby_apple.png").food(6).register();
+
+// Scheduler helpers
+Tasks.countdown(this, 10, s -> server.broadcast("Starting in " + s), this::start);
+Task t = Tasks.everySeconds(this, 1, this::tick); t.cancel();
+
+// Titles, action bar, sidebar (ModLoader clients; vanilla clients get a chat fallback for titles)
+ModLoader.sendTitle(player, "&6Round 1", "&7Fight!");
+ModLoader.setSidebar(player, "&eArena", "Alive: 5", "Kills: 2");
+
+// Config, MOTD, permissions, placeholders, world save
+YamlConfig cfg = Configs.load(this, "config.yml");
+ModLoader.setMotd("&aEvent today!");
+if (Permissions.has(player, "myplugin.vip")) { /* ... */ }
+ModLoader.registerPlaceholder("arena", p -> arenaName(p));
+```
+
+Events: `ModdedClientJoinEvent` (a player joined with the ModLoader client). Javadoc:
+`./gradlew javadocJar` (`dist/*-javadoc.jar`).
 
 ### Build
 
-`./gradlew jar` or `build.bat` / `build.sh` (needs the server JAR: `OPENVOXEL_SERVER_JAR`).
+`./gradlew jar` or `build.bat` / `build.sh`. Needs the game jar (`OPENVOXEL_GAME_JAR`, or
+`server/openvoxel.jar`, or the launcher folder).
 
 ## Español
 
-Ejecuta el servidor dedicado oficial de OpenVoxel sin modificar, con el plugin **núcleo del
-ModLoader** (`ModLoader-v1.1.0-pre3-vgame-0.0.8-server.jar`) y los plugins que pongas en `mods/`.
-Los plugins de servidor usan la API oficial (`net.openvoxel.server.plugin.*`).
+**1.2.0-pre1 — versión del juego `0.0.8-Debug`.**
 
-### Ejecutar
+El jar del juego 0.0.8-Debug ya no trae servidor dedicado (`ServerMain` se eliminó; el servidor es
+el integrado `net.openvoxel.server.GameServer`). Este repo lo aporta:
+`ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar` es a la vez el **arranque de servidor
+dedicado sin ventana** (`ServerBoot`) y el **plugin núcleo del ModLoader**. El jar del juego se
+usa sin modificar, en el classpath. El servidor debe usar la misma build que los clientes (el
+handshake expulsa otra build).
 
-1. Descarga `openvoxel-server-0.0.8-SNAPSHOT.jar` de open-voxel.net y cópialo a
-   `server/openvoxel-server.jar` o indica su ruta en `server.jar` de `server.properties.yml`.
-2. Descarga el jar del núcleo de Releases a `dist/` (o se compila al arrancar).
-3. `start.bat` (Windows), `start.ps1` o `./start.sh` (Linux/macOS). La salida se ve en vivo y se
-   guarda en `logs/latest.log`; la ventana es una consola interactiva (`help`, `say`, `players`,
-   `kick`, `stop`).
-4. Ajustes: `server.properties.yml`. Plugins: los `mods/*.jar` se copian a `plugins/` al arrancar.
+### Ejecutar un servidor dedicado
+
+1. Pon el jar del juego (`openvoxel-0.0.8-Debug.jar`, el mismo que usa el launcher) en
+   `server/openvoxel.jar`, o indica `server.game-jar` en `server.properties.yml`, o la variable
+   `OPENVOXEL_GAME_JAR`. Dentro de la carpeta del launcher se encuentra solo
+   (`Game/versions/0.0.8-Debug/`).
+2. `start.bat` / `start.ps1` (Windows) o `./start.sh` (Linux/macOS). Java 11+ (se usa
+   `Game/runtime/jre-11` del launcher si existe). El jar del núcleo se compila si falta.
+3. O directamente: `java -jar ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar [opciones]`.
+
+Opciones (sobrescriben la sección `server` de `server.properties.yml`): `--port N`,
+`--world CARPETA`, `--seed N|random`, `--online-mode true|false`, `--auth-server URL`,
+`--server-id ID`, `--save-interval MIN`, `--game-jar RUTA`, `--config FICHERO`, `--version`, `--help`.
+
+La consola lee comandos de stdin (`help`, `say`, `players`, `kick`, `save`, `stop`...). `stop`,
+Ctrl+C o SIGTERM desactivan los plugins y guardan el mundo. La carpeta del mundo tiene el mismo
+formato que los mundos de un jugador (`world.properties`). Plugins: `plugins/*.jar` (los
+`mods/*.jar` se copian ahí). El arranque escribe `plugins/ModLoader-core.jar` (solo un
+`plugin.yml`) para que los plugins puedan usar `depend`/`softdepend: [ModLoader]`.
+
+### Ítems nativos
+
+Todos los ítems del ModLoader (herramientas, espadas, armaduras, comida, materiales, mesa de
+crafteo, cofre, cama) se registran como **materiales nativos** con sus texturas: todos los
+clientes los reciben por el registro de ítems del juego, también los clientes sin ModLoader.
+`/give [jugador] <ítem> [cantidad]` sustituye al nativo con permisos (`openvoxel.command.give`,
+`.give.others`). Comportamiento en servidor: comer (clic derecho en un bloque o `/mluse` desde el
+cliente ModLoader), golpe con espada al hacer swing (el juego no tiene combate cuerpo a cuerpo
+nativo), durabilidad en NBT (`modloader:damage`). Se desactiva con `gameplay.modloader-items: false`.
+
+### API para plugins (`com.happyuky7.openvoxelmoding.server.api`)
+
+Añade `softdepend: [ModLoader]` a tu `plugin.yml` y compila contra este jar. `ModLoader.command`
+(comandos con permiso, uso, alias y autocompletado), `ModItems` (ítems nativos declarados una
+vez), `Tasks`/`Task` (temporizadores y cuentas atrás), `Configs`, `ModLoader.sendTitle` /
+`sendActionBar` / `setSidebar`, `setMotd`, `Permissions.has`, `registerPlaceholder`, `saveWorld`
+y el evento `ModdedClientJoinEvent`. Ver el ejemplo de arriba y
+[ModLoader-Server-Example](https://github.com/OpenVoxel-ModLoader/ModLoader-Server-Example).
 
 ### Compilar
 
-`./gradlew jar` o `build.bat` / `build.sh` (necesita el JAR del servidor: `OPENVOXEL_SERVER_JAR`).
+`./gradlew jar` o `build.bat` / `build.sh`. Necesita el jar del juego (`OPENVOXEL_GAME_JAR`,
+`server/openvoxel.jar` o la carpeta del launcher).
