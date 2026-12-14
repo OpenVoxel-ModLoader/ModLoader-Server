@@ -19,6 +19,9 @@ if ($agentJar) { Copy-Item $agentJar.FullName (Join-Path $bundle 'agent') }
 Set-Content (Join-Path $bundle 'server\PUT-openvoxel.jar-HERE.txt') "Copy openvoxel-0.0.8-Debug.jar (launcher folder Game/versions/0.0.8-Debug/) here as openvoxel.jar, or set server.game-jar in server.properties.yml. / Copia openvoxel-0.0.8-Debug.jar aqui como openvoxel.jar o indica server.game-jar."
 $zip = Join-Path $root 'dist\ModLoader-Server-v1.2.0-pre1-vgame-0.0.8-Debug.zip'
 if (Test-Path $zip) { Remove-Item $zip }
-Compress-Archive -Path $bundle -DestinationPath $zip
+# Windows PowerShell 5 Compress-Archive writes '\' in entry names: Linux unzip then makes files called
+# "ModLoader-X\logs\" instead of folders. The bundled tar (bsdtar) writes standard zips with '/'.
+& tar.exe -a -c -f $zip -C $stage (Split-Path -Leaf $bundle)
+if ($LASTEXITCODE -ne 0) { throw 'zip failed' }
 Remove-Item -Recurse -Force $stage
 Write-Host "Built $zip"
