@@ -8,11 +8,11 @@ Part of [github.com/OpenVoxel-ModLoader](https://github.com/OpenVoxel-ModLoader)
 
 ## English
 
-**1.2.0-pre1 — target game build `0.0.8-Debug`.**
+**1.2.0 — target game build `0.0.8-Debug`.**
 
 The 0.0.8-Debug game jar no longer ships a dedicated server main class (`ServerMain` was removed;
 the server is the integrated `net.openvoxel.server.GameServer`). This repo now provides one:
-`ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar` is both the **headless dedicated server
+`ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar` is both the **headless dedicated server
 bootstrap** (`ServerBoot`) and the **ModLoader core plugin**. The game jar is used unmodified, on
 the classpath. A server must run the exact same game build as its clients (the handshake kicks a
 different build).
@@ -29,7 +29,7 @@ Code layout (`src/main/java/com/happyuky7/openvoxelmoding/server/`): `boot` (ded
    (`Game/versions/0.0.8-Debug/`).
 2. `start.bat` / `start.ps1` (Windows) or `./start.sh` (Linux/macOS). Java 11+ (the launcher's
    `Game/runtime/jre-11` is used when present). The core jar is built on first start if missing.
-3. Or directly: `java -jar ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar [options]`
+3. Or directly: `java -jar ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar [options]`
    (it relaunches itself with the game jar on the classpath), or
    `java -cp openvoxel.jar:ModLoader-...-server.jar com.happyuky7.openvoxelmoding.server.boot.ServerBoot`.
 
@@ -81,6 +81,9 @@ ModLoader.command(this, "arena").description("Arena control").usage("<start|stop
 ModItems.of(this).item("ruby").texture("textures/ruby.png").maxStack(64).tags("gem").register();
 ModItems.of(this).item("ruby_apple").texture("textures/ruby_apple.png").food(6).register();
 
+// Crafting recipes (crafting runs on the server: key C and the crafting table on ModLoader clients)
+CraftingRecipes.shaped("ruby_apple", 1, new String[]{"RRR", "RAR", "RRR"}, 'R', "ruby", 'A', "apple");
+
 // Scheduler helpers
 Tasks.countdown(this, 10, s -> server.broadcast("Starting in " + s), this::start);
 Task t = Tasks.everySeconds(this, 1, this::tick); t.cancel();
@@ -97,8 +100,9 @@ ModLoader.registerPlaceholder("arena", p -> arenaName(p));
 ```
 
 Events: `ModdedClientJoinEvent` (a player joined with the ModLoader client), `PlayerMeleeEvent`
-(cancellable weapon hit: grace periods, safe zones). Javadoc:
-`./gradlew javadocJar` (`dist/*-javadoc.jar`).
+(cancellable weapon hit: grace periods, safe zones). Javadoc of the whole server (plugin API first):
+<https://openvoxel-modloader.github.io/javadoc/server/index.html>, or build it with `javadoc.bat` /
+`./javadoc.sh` (`dist/javadoc`) or `./gradlew javadocJar`.
 
 ### Build
 
@@ -107,11 +111,11 @@ Events: `ModdedClientJoinEvent` (a player joined with the ModLoader client), `Pl
 
 ## Español
 
-**1.2.0-pre1 — versión del juego `0.0.8-Debug`.**
+**1.2.0 — versión del juego `0.0.8-Debug`.**
 
 El jar del juego 0.0.8-Debug ya no trae servidor dedicado (`ServerMain` se eliminó; el servidor es
 el integrado `net.openvoxel.server.GameServer`). Este repo lo aporta:
-`ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar` es a la vez el **arranque de servidor
+`ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar` es a la vez el **arranque de servidor
 dedicado sin ventana** (`ServerBoot`) y el **plugin núcleo del ModLoader**. El jar del juego se
 usa sin modificar, en el classpath. El servidor debe usar la misma build que los clientes (el
 handshake expulsa otra build).
@@ -124,7 +128,7 @@ handshake expulsa otra build).
    (`Game/versions/0.0.8-Debug/`).
 2. `start.bat` / `start.ps1` (Windows) o `./start.sh` (Linux/macOS). Java 11+ (se usa
    `Game/runtime/jre-11` del launcher si existe). El jar del núcleo se compila si falta.
-3. O directamente: `java -jar ModLoader-v1.2.0-pre1-vgame-0.0.8-Debug-server.jar [opciones]`.
+3. O directamente: `java -jar ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar [opciones]`.
 
 Opciones (sobrescriben la sección `server` de `server.properties.yml`): `--port N`,
 `--world CARPETA`, `--seed N|random`, `--online-mode true|false`, `--auth-server URL`,
@@ -158,10 +162,11 @@ con sus ficheros en esa carpeta de plugins, y el jugador local es operador si el
 
 Añade `depend: [ModLoader]` (o `softdepend` comprobando `getPlugin("ModLoader") != null`) a tu `plugin.yml` y compila contra este jar. `ModLoader.command`
 (comandos con permiso, uso, alias y autocompletado), `ModItems` (ítems nativos declarados una
-vez), `Tasks`/`Task` (temporizadores y cuentas atrás), `Configs`, `ModLoader.sendTitle` /
+vez), `CraftingRecipes` (recetas de crafteo, que se hace en el servidor), `Tasks`/`Task` (temporizadores y cuentas atrás), `Configs`, `ModLoader.sendTitle` /
 `sendActionBar` / `setSidebar`, `setMotd`, `Permissions.has`, `registerPlaceholder`, `saveWorld`
-y los eventos `ModdedClientJoinEvent` y `PlayerMeleeEvent` (golpe cancelable). Ver el ejemplo de arriba y
-[ModLoader-Server-Example](https://github.com/OpenVoxel-ModLoader/ModLoader-Server-Example).
+y los eventos `ModdedClientJoinEvent` y `PlayerMeleeEvent` (golpe cancelable). Ver el ejemplo de arriba,
+[ModLoader-Server-Example](https://github.com/OpenVoxel-ModLoader/ModLoader-Server-Example) y el
+[Javadoc completo](https://openvoxel-modloader.github.io/javadoc/server/index.html) (`javadoc.bat` / `./javadoc.sh`).
 
 ### Compilar
 

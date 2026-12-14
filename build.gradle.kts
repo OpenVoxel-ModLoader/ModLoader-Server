@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.happyuky7.openvoxelmoding"
-val loaderVersion = "1.2.0-pre1"
+val loaderVersion = "1.2.0"
 val gameVersion = "0.0.8-Debug"
 version = loaderVersion
 
@@ -47,6 +47,10 @@ tasks.javadoc {
         windowTitle = "OpenVoxel ModLoader server API $loaderVersion"
         docTitle = "OpenVoxel ModLoader server API $loaderVersion"
         addStringOption("Xdoclint:none", "-quiet")
+        overview = "src/main/javadoc/overview.html"
+        val p = "com.happyuky7.openvoxelmoding.server"
+        group("Plugin API", listOf("$p.api", "$p.permissions"))
+        group("Internals", listOf("$p.*"))
     }
 }
 

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Shaped recipes, the same list as the ModLoader client's recipe book. Items are native material names:
@@ -41,7 +42,8 @@ public final class Recipes {
         public int grid() { return width() <= 2 && height() <= 2 ? 2 : 3; }
     }
 
-    private static final List<Recipe> ALL = new ArrayList<>();
+    /** Read on the tick thread while plugins may add recipes from theirs. */
+    private static final List<Recipe> ALL = new CopyOnWriteArrayList<>();
 
     public static List<Recipe> all() { return Collections.unmodifiableList(ALL); }
 
@@ -49,6 +51,19 @@ public final class Recipes {
         if (id == null) return null;
         for (Recipe r : ALL) if (r.id.equalsIgnoreCase(id) || r.result.equalsIgnoreCase(id)) return r;
         return null;
+    }
+
+    /** Adds a recipe, replacing one with the same id (its result without {@code block:}). */
+    public static Recipe register(String result, int count, String[] pattern, Map<Character, String> keys) {
+        Recipe r = new Recipe(result, count, pattern.clone(), keys);
+        ALL.removeIf(old -> old.id.equalsIgnoreCase(r.id));
+        ALL.add(r);
+        return r;
+    }
+
+    /** @return false if no recipe has this id */
+    public static boolean remove(String id) {
+        return ALL.removeIf(r -> r.id.equalsIgnoreCase(id) || r.result.equalsIgnoreCase(id));
     }
 
     private static void add(String result, int count, String[] pattern, Object... keyValues) {

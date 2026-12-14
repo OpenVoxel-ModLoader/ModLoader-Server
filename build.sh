@@ -2,7 +2,7 @@
 # Plain-javac build of the ModLoader server jar (core plugin + dedicated server boot). Equivalent to: ./gradlew jar
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="1.2.0-pre1"; GAME="0.0.8-Debug"
+VERSION="1.2.0"; GAME="0.0.8-Debug"
 JAR="${OPENVOXEL_GAME_JAR:-${OPENVOXEL_SERVER_JAR:-}}"
 for c in server/openvoxel.jar "server/openvoxel-$GAME.jar" "../../../Game/versions/$GAME/openvoxel-$GAME.jar"; do [ -z "$JAR" ] && [ -f "$c" ] && JAR="$c"; done
 [ -n "$JAR" ] && [ -f "$JAR" ] || { echo "Game JAR not found. Set OPENVOXEL_GAME_JAR=<openvoxel-$GAME.jar> or copy it to server/openvoxel.jar" >&2; exit 1; }

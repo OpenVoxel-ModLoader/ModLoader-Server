@@ -2,7 +2,7 @@
 rem Plain-javac build of the ModLoader server jar (core plugin + dedicated server boot). Equivalent to: gradlew.bat jar
 setlocal
 cd /d "%~dp0"
-set "VERSION=1.2.0-pre1"
+set "VERSION=1.2.0"
 set "GAME=0.0.8-Debug"
 set "JAR=%OPENVOXEL_GAME_JAR%"
 if "%JAR%"=="" set "JAR=%OPENVOXEL_SERVER_JAR%"

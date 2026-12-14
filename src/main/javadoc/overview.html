@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+<p>Server side of the OpenVoxel ModLoader for game 0.0.8-Debug: a core plugin that runs on the dedicated
+server and inside every singleplayer world, plus an API for other plugins.</p>
+
+<h2>Writing a plugin</h2>
+<p>A plugin is a jar with a {@code plugin.yml} in {@code mods/} (dedicated server) or
+{@code instance/plugins/} (ModLoader client, singleplayer). Compile against the game jar and the ModLoader
+server jar, and add {@code depend: [ModLoader]} to {@code plugin.yml}. The packages in
+<b>Plugin API</b> are the supported surface; everything under <b>Internals</b> is documented for reference
+and may change between versions.</p>
+
+<pre>{@code
+public final class RubyPlugin extends Plugin {
+    @Override public void onEnable() {
+        ModItems items = ModItems.of(this);
+        items.item("ruby").texture("textures/ruby.png").register();
+        items.item("ruby_sword").texture("textures/ruby_sword.png").weapon(8).durability(900).register();
+        CraftingRecipes.shaped("ruby_sword", 1, new String[]{"R", "R", "S"}, 'R', "ruby", 'S', "stick");
+
+        ModLoader.command(this, "ruby")
+                .description("Gives a ruby")
+                .permission("ruby.give")
+                .playerOnly()
+                .executor((sender, args) -> ModItems.give((Player) sender, Material.byName("ruby"), 1))
+                .register();
+
+        Tasks.everySeconds(this, 60, () -> { /* every minute, on the tick thread */ });
+    }
+}
+}</pre>
+
+<h2>Where to start</h2>
+<ul>
+  <li>{@link com.happyuky7.openvoxelmoding.server.api.ModLoader}: entry point (titles, action bar, sidebar,
+      MOTD, max players, placeholders, saving the world).</li>
+  <li>{@link com.happyuky7.openvoxelmoding.server.api.ModItems}: native items with textures, food, weapons,
+      tools, armor and blocks they place.</li>
+  <li>{@link com.happyuky7.openvoxelmoding.server.api.CraftingRecipes}: shaped recipes for the crafting
+      screens (key C and the crafting table).</li>
+  <li>{@link com.happyuky7.openvoxelmoding.server.api.CommandBuilder}: commands with permissions and Tab
+      completion ({@link com.happyuky7.openvoxelmoding.server.api.Completions}).</li>
+  <li>{@link com.happyuky7.openvoxelmoding.server.api.Tasks} and
+      {@link com.happyuky7.openvoxelmoding.server.api.Configs}: scheduling and extra YAML files.</li>
+  <li>{@link com.happyuky7.openvoxelmoding.server.permissions.Permissions}: permission checks and groups.</li>
+</ul>
+<p>A full example plugin is ModLoader-Server-Example (HungerGames).</p>
+</body>
+</html>

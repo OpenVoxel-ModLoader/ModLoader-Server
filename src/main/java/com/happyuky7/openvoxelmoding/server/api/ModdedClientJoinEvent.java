@@ -16,6 +16,6 @@ public class ModdedClientJoinEvent extends PlayerEvent {
         this.clientVersion = clientVersion;
     }
 
-    /** ModLoader version of the client, e.g. {@code 1.2.0-pre1}. */
+    /** ModLoader version of the client, e.g. {@code 1.2.0}. */
     public String getClientVersion() { return clientVersion; }
 }

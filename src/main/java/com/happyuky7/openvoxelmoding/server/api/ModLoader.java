@@ -32,7 +32,7 @@ import java.util.function.Function;
 public final class ModLoader {
     private ModLoader() {}
 
-    /** ModLoader server version, e.g. {@code 1.2.0-pre1}. */
+    /** ModLoader server version, e.g. {@code 1.2.0}. */
     public static String version() { return BuildInfo.VERSION; }
 
     /** true when the ModLoader core plugin is enabled (safe to call from a softdepend plugin: check this first). */

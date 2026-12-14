@@ -2,7 +2,7 @@
 # Runs the game's GameServer headless (game 0.0.8-Debug has no server jar of its own) through the ModLoader boot.
 $ErrorActionPreference = 'Stop'
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
-$version = '1.2.0-pre1'; $game = '0.0.8-Debug'
+$version = '1.2.0'; $game = '0.0.8-Debug'
 $settings = @{}
 $section = ''
 foreach ($raw in Get-Content -LiteralPath (Join-Path $base 'server.properties.yml')) {
