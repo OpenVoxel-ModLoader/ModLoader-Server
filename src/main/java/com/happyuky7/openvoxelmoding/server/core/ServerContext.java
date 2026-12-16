@@ -19,6 +19,8 @@ public final class ServerContext {
     public final ClientChannel channel = new ClientChannel();
     public final Placeholders placeholders;
     public final GameModes gameModes = new GameModes(settings);
+    public final com.happyuky7.openvoxelmoding.server.player.Armor armor = new com.happyuky7.openvoxelmoding.server.player.Armor(channel);
+    public final com.happyuky7.openvoxelmoding.server.crafting.Discovery discovery = new com.happyuky7.openvoxelmoding.server.crafting.Discovery(channel);
     private final PropertiesFile warpsFile = new PropertiesFile("warps.properties");
     public final Warps warps = new Warps(warpsFile);
     public final Whitelist whitelist = new Whitelist(warpsFile);
@@ -39,6 +41,8 @@ public final class ServerContext {
         config.load();
         tabList.load();
         gameModes.load();
+        armor.load();
+        discovery.load();
         warpsFile.load();
     }
 }

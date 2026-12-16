@@ -3,8 +3,8 @@ plugins {
 }
 
 group = "com.happyuky7.openvoxelmoding"
-val loaderVersion = "1.2.1"
-val gameVersion = "0.0.8-Debug"
+val loaderVersion = "1.3.0"
+val gameVersion = "0.0.9-Debug"
 version = loaderVersion
 
 // Compile-only dependency on the game jar (the dedicated server runs from it): OPENVOXEL_GAME_JAR or a known location.

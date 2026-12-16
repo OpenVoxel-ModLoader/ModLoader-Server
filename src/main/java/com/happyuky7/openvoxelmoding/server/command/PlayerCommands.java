@@ -33,24 +33,32 @@ public final class PlayerCommands {
                 .aliases("gm").minArgs(1)
                 .arg(0, Completions.of("survival", "creative")).arg(1, Completions.players())
                 .executor(this::gamemode).register();
-        c.register("mlhello", "", (p, a) -> hello(p, a.length > 0 ? a[0] : "?"), ctx.plugin);
+        c.register("mlhello", "", (p, a) -> hello(p, a.length > 0 ? a[0] : "?", a.length > 1 ? Arrays.copyOfRange(a, 1, a.length) : new String[0]), ctx.plugin);
+        c.register("mlinv", "", (p, a) -> { if (!Permissions.isConsole(p)) InventoryCommands.run(p, a); }, ctx.plugin);
+        c.register("mlknown", "", (p, a) -> { if (!Permissions.isConsole(p)) ctx.discovery.update(p, true); }, ctx.plugin);
         c.register("mlcomplete", "", this::complete, ctx.plugin);
         c.register("mluse", "", (p, a) -> { if (!Permissions.isConsole(p)) ItemBehaviors.use(p); }, ctx.plugin);
         c.register("mlinteract", "", this::interact, ctx.plugin);
         c.register("mlcraft", "", this::craft, ctx.plugin);
+        c.register("mlarmor", "", (p, a) -> { if (!Permissions.isConsole(p)) ctx.armor.command(p, a, "creative".equals(ctx.gameModes.of(p))); }, ctx.plugin);
         c.register("mlplace", "", this::place, ctx.plugin);
         c.register("mlmobloot", "", this::mobLoot, ctx.plugin);
+        c.register("mlpick", "", this::pick, ctx.plugin);
         BlockInteractions.creativeCheck = p -> "creative".equals(ctx.gameModes.of(p));
     }
 
     /** First message of a ModLoader client: answers with version, usable commands, game mode and tab list. */
-    private void hello(Player p, String clientVersion) {
+    private void hello(Player p, String clientVersion, String[] handshake) {
         if (Permissions.isConsole(p)) return;
         boolean first = !ctx.channel.isModded(p);
         ctx.channel.markModded(p, clientVersion);
         ctx.channel.send(p, "hello " + ctx.version());
+        ctx.channel.send(p, com.happyuky7.openvoxelmoding.server.net.Protocol.negotiate(p, handshake));
         ctx.channel.refreshCommands(p);
         ctx.channel.send(p, "gm " + ctx.gameModes.of(p));
+        GameModes.applyNative(p, ctx.gameModes.of(p));
+        if (com.happyuky7.openvoxelmoding.server.net.Protocol.has(p, "armor")) ctx.armor.sync(p);
+        if (com.happyuky7.openvoxelmoding.server.net.Protocol.has(p, "craft.v2")) ctx.discovery.update(p, true);
         ctx.tabList.send(p);
         Crafting.sendRecipes(ctx.channel, p);
         if (!first) return;
@@ -93,6 +101,37 @@ public final class PlayerCommands {
         if (m != null) com.happyuky7.openvoxelmoding.server.block.BlockDrops.drop(new net.openvoxel.engine.item.ItemStack(m, count), x, y + 0.3, z);
     }
 
+    /**
+     * Creative inventory of ModLoader clients: {@code /mlpick <material> <count> [cursor|auto|<slot>]} puts a new
+     * stack on the cursor (default, then placed with the game's own slot clicks), into the inventory
+     * ({@code auto}) or into one inventory slot (0..49, hotbar = 40..49); {@code /mlpick clear} deletes the cursor
+     * stack. Creative players only, so survival inventories stay server-authoritative.
+     */
+    private void pick(Player p, String[] a) {
+        if (System.getProperty("ml.debuginv") != null) System.out.println("[ModLoader] /mlpick " + String.join(" ", a) + " from " + p.getName());
+        if (Permissions.isConsole(p) || a.length == 0 || p.getEntity() == null || p.getEntity().dead) return;
+        if (!"creative".equals(ctx.gameModes.of(p))) { System.out.println("[ModLoader] /mlpick refused: " + p.getName() + " is not in creative"); return; }
+        if (a[0].equalsIgnoreCase("clear")) { com.happyuky7.openvoxelmoding.server.block.GameAccess.setCursor(p, null); return; }
+        net.openvoxel.engine.item.Material m = net.openvoxel.engine.item.Material.byName(a[0]);
+        if (m == null) { System.out.println("[ModLoader] /mlpick: unknown material " + a[0]); return; }
+        int count = m.maxStack();
+        if (a.length > 1) try { count = Integer.parseInt(a[1]); } catch (NumberFormatException ignored) { }
+        count = Math.max(1, Math.min(Math.max(1, m.maxStack()), count));
+        net.openvoxel.engine.item.ItemStack stack = new net.openvoxel.engine.item.ItemStack(m, count);
+        String where = a.length > 2 ? a[2].toLowerCase(java.util.Locale.ROOT) : "cursor";
+        if (where.equals("cursor")) {
+            boolean ok = com.happyuky7.openvoxelmoding.server.block.GameAccess.setCursor(p, stack);
+            if (Boolean.getBoolean("ml.debuginv") || System.getProperty("ml.debuginv") != null) System.out.println("[ModLoader] /mlpick " + m.itemName() + " x" + count + " -> cursor " + ok);
+            return;
+        }
+        if (where.equals("auto")) { com.happyuky7.openvoxelmoding.server.api.ModItems.give(p, m, count); return; }
+        net.openvoxel.engine.item.Inventory inv = p.getInventory();
+        try {
+            int slot = Integer.parseInt(where);
+            if (inv != null && slot >= 0 && slot < inv.size()) inv.set(slot, stack);
+        } catch (NumberFormatException ignored) { }
+    }
+
     /** {@code /mlplace <x> <y> <z> <facing>}: place the held ModLoader block item. */
     private void place(Player p, String[] a) {
         if (Permissions.isConsole(p) || a.length < 4 || blocks == null) return;
@@ -106,6 +145,7 @@ public final class PlayerCommands {
         int times = 1;
         if (a.length > 1) try { times = Integer.parseInt(a[1]); } catch (NumberFormatException ignored) { }
         Crafting.craft(p, a[0], times);
+        if (com.happyuky7.openvoxelmoding.server.net.Protocol.has(p, "craft.v2")) ctx.discovery.update(p, false);
     }
 
     /** {@code /mlcomplete <argIndex> <tokens...>}: answers {@code comp <argIndex> <tokens...>\t<suggestions>}. */
@@ -130,7 +170,6 @@ public final class PlayerCommands {
         } else if (Permissions.isConsole(sender)) { sender.sendMessage("Usage from console: gamemode <mode> <player>"); return; }
         ctx.gameModes.set(target, mode);
         ctx.channel.send(target, "gm " + mode);
-        if (!ctx.channel.isModded(target)) target.sendMessage("&7(Game modes need the OpenVoxel ModLoader client.)");
         if (target != sender) sender.sendMessage("&aSet " + target.getName() + "'s game mode to " + mode + ".");
     }
 }

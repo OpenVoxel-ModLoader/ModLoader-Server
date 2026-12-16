@@ -8,11 +8,11 @@ Part of [github.com/OpenVoxel-ModLoader](https://github.com/OpenVoxel-ModLoader)
 
 ## English
 
-**1.2.0 — target game build `0.0.8-Debug`.**
+**1.3.0 — target game build `0.0.9-Debug`.**
 
 The 0.0.8-Debug game jar no longer ships a dedicated server main class (`ServerMain` was removed;
 the server is the integrated `net.openvoxel.server.GameServer`). This repo now provides one:
-`ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar` is both the **headless dedicated server
+`ModLoader-v1.3.0-vgame-0.0.9-Debug-server.jar` is both the **headless dedicated server
 bootstrap** (`ServerBoot`) and the **ModLoader core plugin**. The game jar is used unmodified, on
 the classpath. A server must run the exact same game build as its clients (the handshake kicks a
 different build).
@@ -23,13 +23,13 @@ Code layout (`src/main/java/com/happyuky7/openvoxelmoding/server/`): `boot` (ded
 
 ### Run a dedicated server
 
-1. Put the game jar (`openvoxel-0.0.8-Debug.jar`, the same file the launcher uses) at
+1. Put the game jar (`openvoxel-0.0.9-Debug.jar`, the same file the launcher uses) at
    `server/openvoxel.jar`, or set `server.game-jar` in `server.properties.yml`, or the
    `OPENVOXEL_GAME_JAR` environment variable. Inside the launcher folder it is found automatically
-   (`Game/versions/0.0.8-Debug/`).
+   (`Game/versions/0.0.9-Debug/`).
 2. `start.bat` / `start.ps1` (Windows) or `./start.sh` (Linux/macOS). Java 11+ (the launcher's
    `Game/runtime/jre-11` is used when present). The core jar is built on first start if missing.
-3. Or directly: `java -jar ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar [options]`
+3. Or directly: `java -jar ModLoader-v1.3.0-vgame-0.0.9-Debug-server.jar [options]`
    (it relaunches itself with the game jar on the classpath), or
    `java -cp openvoxel.jar:ModLoader-...-server.jar com.happyuky7.openvoxelmoding.server.boot.ServerBoot`.
 
@@ -111,24 +111,24 @@ Events: `ModdedClientJoinEvent` (a player joined with the ModLoader client), `Pl
 
 ## Español
 
-**1.2.0 — versión del juego `0.0.8-Debug`.**
+**1.3.0 — versión del juego `0.0.9-Debug`.**
 
 El jar del juego 0.0.8-Debug ya no trae servidor dedicado (`ServerMain` se eliminó; el servidor es
 el integrado `net.openvoxel.server.GameServer`). Este repo lo aporta:
-`ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar` es a la vez el **arranque de servidor
+`ModLoader-v1.3.0-vgame-0.0.9-Debug-server.jar` es a la vez el **arranque de servidor
 dedicado sin ventana** (`ServerBoot`) y el **plugin núcleo del ModLoader**. El jar del juego se
 usa sin modificar, en el classpath. El servidor debe usar la misma build que los clientes (el
 handshake expulsa otra build).
 
 ### Ejecutar un servidor dedicado
 
-1. Pon el jar del juego (`openvoxel-0.0.8-Debug.jar`, el mismo que usa el launcher) en
+1. Pon el jar del juego (`openvoxel-0.0.9-Debug.jar`, el mismo que usa el launcher) en
    `server/openvoxel.jar`, o indica `server.game-jar` en `server.properties.yml`, o la variable
    `OPENVOXEL_GAME_JAR`. Dentro de la carpeta del launcher se encuentra solo
-   (`Game/versions/0.0.8-Debug/`).
+   (`Game/versions/0.0.9-Debug/`).
 2. `start.bat` / `start.ps1` (Windows) o `./start.sh` (Linux/macOS). Java 11+ (se usa
    `Game/runtime/jre-11` del launcher si existe). El jar del núcleo se compila si falta.
-3. O directamente: `java -jar ModLoader-v1.2.0-vgame-0.0.8-Debug-server.jar [opciones]`.
+3. O directamente: `java -jar ModLoader-v1.3.0-vgame-0.0.9-Debug-server.jar [opciones]`.
 
 Opciones (sobrescriben la sección `server` de `server.properties.yml`): `--port N`,
 `--world CARPETA`, `--seed N|random`, `--online-mode true|false`, `--auth-server URL`,

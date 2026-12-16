@@ -12,7 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Entry point of the dedicated server for game builds without a server main class (0.0.8-Debug).
+ * Entry point of the dedicated server for game builds without a server main class (0.0.9-Debug).
  * The game jar must be on the classpath next to this jar; when started with {@code java -jar} the
  * boot finds the game jar ({@code --game-jar}, {@code server.game-jar}, {@code OPENVOXEL_GAME_JAR}...)
  * and restarts itself with the right classpath. Everything game-related lives in {@link DedicatedServer}.
@@ -39,8 +39,8 @@ public final class ServerBoot {
     private static int relaunch(BootOptions options, String[] args) throws Exception {
         Path game = findGameJar(options.gameJar);
         if (game == null) {
-            System.err.println("EN: Game jar not found. Pass --game-jar <openvoxel-0.0.8-Debug.jar>, set server.game-jar in server.properties.yml or OPENVOXEL_GAME_JAR.");
-            System.err.println("ES: No se encontró el jar del juego. Usa --game-jar <openvoxel-0.0.8-Debug.jar>, server.game-jar en server.properties.yml u OPENVOXEL_GAME_JAR.");
+            System.err.println("EN: Game jar not found. Pass --game-jar <openvoxel-0.0.9-Debug.jar>, set server.game-jar in server.properties.yml or OPENVOXEL_GAME_JAR.");
+            System.err.println("ES: No se encontró el jar del juego. Usa --game-jar <openvoxel-0.0.9-Debug.jar>, server.game-jar en server.properties.yml u OPENVOXEL_GAME_JAR.");
             return 1;
         }
         Path self = Paths.get(ServerBoot.class.getProtectionDomain().getCodeSource().getLocation().toURI());

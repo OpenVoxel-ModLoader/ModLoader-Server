@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # OpenVoxel ModLoader - dedicated server launcher (Linux/macOS). Console input stays attached.
-# Runs the game's GameServer headless (game 0.0.8-Debug has no server jar of its own) through the ModLoader boot.
+# Runs the game's GameServer headless (game 0.0.9-Debug has no server jar of its own) through the ModLoader boot.
 set -uo pipefail
 cd "$(dirname "$0")"
-VERSION="1.2.1"; GAME="0.0.8-Debug"
+VERSION="1.3.0"; GAME="0.0.9-Debug"
 cfg() { awk -v sec="$1" -v key="$2" '
   /^[^ #][^:]*:[ ]*$/ { s=$1; sub(":","",s); next }
   /^  [a-z-]+:/ { k=$1; sub(":","",k); if (s==sec && k==key) { $1=""; sub(/^ +/,""); gsub(/^["'"'"']|["'"'"']$/,""); print; exit } }' server.properties.yml; }
 mkdir -p mods plugins logs crash-reports dist
-# Game jar (openvoxel-0.0.8-Debug.jar)
+# Game jar (openvoxel-0.0.9-Debug.jar)
 JAR="$(cfg server game-jar)"; [ -z "$JAR" ] && JAR="$(cfg server jar)"
 case "$JAR" in ""|/*) ;; *) JAR="$PWD/$JAR";; esac
 [ -z "$JAR" ] && JAR="${OPENVOXEL_GAME_JAR:-}"

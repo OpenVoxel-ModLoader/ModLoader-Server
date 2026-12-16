@@ -20,7 +20,16 @@ public final class GameModes {
         return m != null ? m : settings.defaultGameMode();
     }
 
-    public void set(Player p, String mode) { file.set(key(p), mode); file.save(); }
+    public void set(Player p, String mode) { file.set(key(p), mode); file.save(); applyNative(p, mode); }
+
+    /**
+     * Mirrors the mode into the game's own game mode (0.0.9: 0 survival, 1 creative), so native systems
+     * (the E inventory, creative pick, weather lock) agree with ModLoader.
+     */
+    public static void applyNative(Player p, String mode) {
+        int value = "creative".equals(mode) ? 1 : 0;
+        try { if (p.getGameMode() != value) p.setGameMode(value); } catch (Throwable ignored) { /* console or older game */ }
+    }
 
     /** "creative"/"survival" from user input (c, creative, 1, s, survival, 0), or null. */
     public static String parse(String input) {
@@ -28,5 +37,5 @@ public final class GameModes {
         return m.startsWith("c") || m.equals("1") ? "creative" : m.startsWith("s") || m.equals("0") ? "survival" : null;
     }
 
-    static String key(Player p) { String u = p.getUuid(); return u != null && !u.isEmpty() ? u : p.getName().toLowerCase(Locale.ROOT); }
+    public static String key(Player p) { String u = p.getUuid(); return u != null && !u.isEmpty() ? u : p.getName().toLowerCase(Locale.ROOT); }
 }

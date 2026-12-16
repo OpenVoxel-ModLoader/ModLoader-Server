@@ -1,8 +1,8 @@
 # OpenVoxel ModLoader - dedicated server launcher (Windows PowerShell). Console input stays attached.
-# Runs the game's GameServer headless (game 0.0.8-Debug has no server jar of its own) through the ModLoader boot.
+# Runs the game's GameServer headless (game 0.0.9-Debug has no server jar of its own) through the ModLoader boot.
 $ErrorActionPreference = 'Stop'
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
-$version = '1.2.1'; $game = '0.0.8-Debug'
+$version = '1.3.0'; $game = '0.0.9-Debug'
 $settings = @{}
 $section = ''
 foreach ($raw in Get-Content -LiteralPath (Join-Path $base 'server.properties.yml')) {
@@ -16,7 +16,7 @@ foreach ($raw in Get-Content -LiteralPath (Join-Path $base 'server.properties.ym
 foreach ($d in 'mods','plugins','logs','crash-reports','dist') { New-Item -ItemType Directory -Force -Path (Join-Path $base $d) | Out-Null }
 function Resolve-Rel($p) { if ([System.IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $base $p } }
 
-# Game jar (openvoxel-0.0.8-Debug.jar)
+# Game jar (openvoxel-0.0.9-Debug.jar)
 $jar = $settings['server.game-jar']; if (-not $jar) { $jar = $settings['server.jar'] }
 if ($jar) { $jar = Resolve-Rel $jar }
 if (-not $jar -and $env:OPENVOXEL_GAME_JAR) { $jar = $env:OPENVOXEL_GAME_JAR }

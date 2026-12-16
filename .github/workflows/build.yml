@@ -18,7 +18,7 @@ jobs:
       - name: Fetch game JAR (compile-only, never redistributed)
         run: |
           mkdir -p server
-          curl -sSL -o server/openvoxel.jar http://open-voxel.net/jars/openvoxel-0.0.8-Debug.jar
+          curl -sSL -o server/openvoxel.jar http://open-voxel.net/jars/openvoxel-0.0.9-Debug.jar
       - name: Build
         run: ./gradlew --no-daemon jar javadocJar
         env:

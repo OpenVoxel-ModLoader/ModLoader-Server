@@ -12,11 +12,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Control channel with ModLoader clients. The game has no custom packets, so the server sends chat lines
+ * Control channel with ModLoader clients (the protocol, its versions and the protocol-2 messages are documented
+ * in the package documentation). The game has no custom packets, so the server sends chat lines
  * starting with {@link #PREFIX} that the client hides and handles. A client announces itself with
  * {@code /mlhello <version>}, asks for completions with {@code /mlcomplete <argIndex> <tokens...>} and sends
  * {@code /mluse} on right click in the air (uses the held item: eating), {@code /mlinteract <x> <y> <z>} on right
- * click on a block (chest, crafting table, bed) and {@code /mlcraft <recipeId> [times]} to craft.
+ * click on a block (chest, crafting table, bed), {@code /mlcraft <recipeId> [times]} to craft and
+ * {@code /mlpick <material> <count> [cursor|auto|<slot>]} / {@code /mlpick clear} to take items from the creative
+ * inventory (creative players only).
  *
  * <p>Server → client lines (unknown ones are ignored by older clients):
  * <ul>
@@ -30,7 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@code sidebar <title>\t<line1>\u0002<line2>...} scoreboard on the right (no argument = hide)</li>
  *   <li>{@code recipes clear}, then {@code recipes <entry>\u0002<entry>...} (append; several lines): entry =
  *       {@code <id>\t<result>\t<count>\t<grid 2|3>\t<material>*<n>,<material>*<n>...}</li>
- *   <li>{@code openui crafting3 <x> <y> <z>} open the 3x3 crafting grid of the table at x,y,z</li>
+ *   <li>{@code openui crafting3 <x> <y> <z>} open the crafting screen with the table's recipes</li>
+ *   <li>protocol 2: {@code proto <n> <features>}, {@code armor ...}, {@code known ...}</li>
  * </ul>
  */
 public final class ClientChannel {
@@ -62,7 +66,8 @@ public final class ClientChannel {
 
     /** Internal channel commands, never listed or gated. */
     public static boolean isHidden(String command) { return command.equals("mlhello") || command.equals("mlcomplete") || command.equals("mluse")
-            || command.equals("mlcraft") || command.equals("mlinteract") || command.equals("mlplace") || command.equals("mlmobloot"); }
+            || command.equals("mlcraft") || command.equals("mlinteract") || command.equals("mlplace") || command.equals("mlmobloot")
+            || command.equals("mlpick") || command.equals("mlarmor") || command.equals("mlinv") || command.equals("mlknown"); }
 
     /** Re-sends the usable command list (after op/deop or a permission change). */
     public void refreshCommands(Player p) { if (isModded(p)) send(p, "cmds " + String.join(",", usableCommands(p))); }

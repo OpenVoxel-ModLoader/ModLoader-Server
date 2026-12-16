@@ -25,6 +25,14 @@ import java.util.Map;
  * matches its shape in the grid; up to 2x2 it can be crafted anywhere, bigger ones need a crafting table
  * nearby. A recipe whose result or ingredient does not exist on the server is kept but not offered.
  * Changes reach players who are online right away.
+ *
+ * <p>How players see it (ModLoader client 1.3, protocol feature {@code craft.v2}): every recipe is a card in the
+ * crafting screen (result, ingredients with have/need counts, craft 1 / x5 / all), sorted into the category of its
+ * result (blocks, tools, combat, food, materials; recipes for mod items also appear under Mods) and searchable by
+ * name. A recipe is listed once the player has held one of its ingredients (or its result): discovery is kept per
+ * player on the server, with the world save. Creative players see every recipe. The shape only
+ * decides the station: up to 2x2 by hand, bigger needs a crafting table within {@code Crafting.TABLE_RADIUS} blocks.
+ * Give armor items the {@code ModItems.Builder.armor(slot, points)} tags and they can be worn in the armor slots.
  */
 public final class CraftingRecipes {
     private CraftingRecipes() {}

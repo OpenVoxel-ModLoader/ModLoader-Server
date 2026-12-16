@@ -34,7 +34,7 @@ public final class PlayerListener implements Listener {
     }
 
     @EventHandler
-    public void onQuit(PlayerQuitEvent e) { ctx.channel.forget(e.getPlayer()); }
+    public void onQuit(PlayerQuitEvent e) { ctx.channel.forget(e.getPlayer()); com.happyuky7.openvoxelmoding.server.net.Protocol.forget(e.getPlayer()); }
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent e) { Location l = ctx.warps.spawn(); if (l != null) e.setRespawnLocation(l); }

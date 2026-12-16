@@ -1,8 +1,8 @@
 # OpenVoxel ModLoader - server configuration
 server:
-  # Game jar the server runs from: openvoxel-0.0.8-Debug.jar (the launcher keeps it in Game/versions/0.0.8-Debug/).
-  # Relative to this folder, or absolute. Empty = OPENVOXEL_GAME_JAR, server/openvoxel.jar or ../../../Game/versions/0.0.8-Debug/.
-  # Players need the same game build (0.0.8-Debug) to join.
+  # Game jar the server runs from: openvoxel-0.0.9-Debug.jar (the launcher keeps it in Game/versions/0.0.9-Debug/).
+  # Relative to this folder, or absolute. Empty = OPENVOXEL_GAME_JAR, server/openvoxel.jar or ../../../Game/versions/0.0.9-Debug/.
+  # Players need the same game build (0.0.9-Debug) to join.
   game-jar: ''
   port: 25565
   # World folder. A singleplayer save (Game/saves/<world>) can be copied here; its seed is kept.

@@ -23,9 +23,13 @@ public final class GameAccess {
         try {
             Object api = VoxelServer.getServer();
             if (api == null) return null;
-            Field outer = api.getClass().getDeclaredField("this$0");
-            outer.setAccessible(true);
-            return outer.get(api);
+            // 0.0.8: anonymous inner class of GameServer (this$0); 0.0.9: ServerImpl with a GameServer field (gs)
+            for (Field f : api.getClass().getDeclaredFields()) {
+                if (!f.getType().getName().equals("net.openvoxel.server.GameServer")) continue;
+                f.setAccessible(true);
+                return f.get(api);
+            }
+            return null;
         } catch (Exception e) { return null; }
     }
 
@@ -78,6 +82,42 @@ public final class GameAccess {
             return true;
         } catch (Exception e) { System.err.println("[ModLoader] cannot open container: " + e); return false; }
     }
+
+    /**
+     * Replaces what the player holds on the inventory cursor ({@code ClientConn.cursorStack}) and sends it to the
+     * client with the game's own inventory sync, so the next slot click places it like any picked-up stack.
+     */
+    public static boolean setCursor(Player p, ItemStack stack) {
+        try {
+            Object conn = connection(p);
+            if (conn == null) return false;
+            Field cursor = conn.getClass().getDeclaredField("cursorStack");
+            cursor.setAccessible(true);
+            cursor.set(conn, stack);
+            Field window = conn.getClass().getDeclaredField("openWindowId");
+            window.setAccessible(true);
+            Method sync = conn.getClass().getDeclaredMethod("sendInventorySync", int.class, boolean.class, java.util.Map.class);
+            sync.setAccessible(true);
+            java.util.Map<Integer, ItemStack> changed = new java.util.LinkedHashMap<>();
+            changed.put(CURSOR_SLOT, stack);
+            sync.invoke(conn, window.getInt(conn), false, changed);
+            return true;
+        } catch (Exception e) { System.err.println("[ModLoader] cannot set cursor stack: " + e); return false; }
+    }
+
+    /** What the player holds on the inventory cursor, or null. */
+    public static ItemStack getCursor(Player p) {
+        try {
+            Object conn = connection(p);
+            if (conn == null) return null;
+            Field cursor = conn.getClass().getDeclaredField("cursorStack");
+            cursor.setAccessible(true);
+            return (ItemStack) cursor.get(conn);
+        } catch (Exception e) { System.err.println("[ModLoader] cannot read cursor stack: " + e); return null; }
+    }
+
+    /** Slot id of the cursor stack in the game's inventory sync. */
+    private static final int CURSOR_SLOT = 65533;
 
     /** Item drop entity at a point, synced to clients like any native drop. */
     static boolean drop(ItemStack stack, double x, double y, double z) {
